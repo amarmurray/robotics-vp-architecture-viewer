@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Robotics VP Core | External Architecture Viewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'base',
+      themeVariables: {
+        primaryColor: '#132235',
+        primaryTextColor: '#f4f7fb',
+        primaryBorderColor: '#4f7db2',
+        lineColor: '#7fb1e8',
+        secondaryColor: '#1a2f46',
+        tertiaryColor: '#101a2a',
+        background: '#0b1220',
+      },
+      flowchart: { curve: 'basis' }
+    });
+  </script>
+  <style>
+    :root {
+      --bg: #0a101b;
+      --panel: #111c2c;
+      --panel-2: #132235;
+      --ink: #eaf0f7;
+      --muted: #a8bbd3;
+      --line: #25405f;
+      --accent: #5eb0ff;
+      --good: #50d29d;
+      --warn: #f7b955;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: radial-gradient(1200px 600px at 70% -10%, #1a3350 0%, var(--bg) 45%); color: var(--ink); }
+    body { font-family: 'Space Grotesk', sans-serif; line-height: 1.45; }
+    a { color: var(--accent); }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 80px 20px; }
+    .hero { padding: 18px 0 10px; }
+    .kicker { letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+    h1 { font-size: clamp(1.8rem, 2.8vw, 2.8rem); margin: 0 0 12px; }
+    .sub { color: var(--muted); max-width: 900px; margin: 0 0 18px; }
+    .grid { display: grid; gap: 14px; }
+    .cards-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .cards-3 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .card h3 { margin: 0 0 8px; font-size: 1rem; }
+    .card p { margin: 0 0 8px; color: var(--muted); font-size: .95rem; }
+    .pill { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; color: #c8d7ea; margin-bottom: 8px; }
+    section { margin-top: 22px; }
+    section h2 { margin: 0 0 10px; font-size: 1.25rem; }
+    .diag { background: #0d1726; border: 1px solid var(--line); border-radius: 12px; padding: 10px; overflow-x: auto; }
+    .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 8px; }
+    .legend-item { background: #0d1726; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--muted); }
+    .mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #c8d7ea; }
+    .whitepaper { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .cta { display: inline-block; text-decoration: none; border: 1px solid #3a6ea8; border-radius: 8px; padding: 8px 12px; color: #d9ecff; }
+    .cta:hover { background: #163050; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="kicker">External Viewer</div>
+      <h1>robotics-vp-core: economics-first robotics architecture</h1>
+      <p class="sub">
+        This page is a shareable technical overview for non-repo viewers: interactive 3D topology, 2D structural diagrams,
+        module map, and whitepaper access. Core idea: <strong>better data -> better robots -> better economics -> better data</strong>.
+      </p>
+    </header>
+
+    <section>
+      <h2>Interactive 3D Views</h2>
+      <div class="grid cards-4">
+        <article class="card">
+          <div class="pill">3D</div>
+          <h3>Chart A: Dependency DAG</h3>
+          <p>Compile-time/module dependency partial order.</p>
+          <a class="cta" href="chart_a_dependency_dag_3d.html" target="_blank" rel="noopener">Open</a>
+        </article>
+        <article class="card">
+          <div class="pill">3D</div>
+          <h3>Chart B: Runtime + Feedback</h3>
+          <p>Control and training/telemetry cycles with latencies.</p>
+          <a class="cta" href="chart_b_runtime_feedback_3d.html" target="_blank" rel="noopener">Open</a>
+        </article>
+        <article class="card">
+          <div class="pill">3D</div>
+          <h3>Chart C: Ontology Overlay</h3>
+          <p>Runtime graph + representation fibers + constraint semantics.</p>
+          <a class="cta" href="chart_c_ontology_overlay_3d.html" target="_blank" rel="noopener">Open</a>
+        </article>
+        <article class="card">
+          <div class="pill">Spec</div>
+          <h3>Typed Graph JSON</h3>
+          <p>Machine-readable canonical graph and view annotations.</p>
+          <a class="cta" href="base_typed_graph_3d.json" target="_blank" rel="noopener">Open</a>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Non-3D Architecture Visuals</h2>
+      <div class="grid cards-3">
+        <article class="card">
+          <div class="pill">2D DAG</div>
+          <h3>Dependency (acyclic)</h3>
+          <div class="diag">
+            <pre class="mermaid">flowchart LR
+N2[ObsBuilder] --> N1[WorkcellEnv]
+N3[ObservationAdapter] --> N5[Policy]
+N4[Encoders] --> N5[Policy]
+N7[Objective/Econ Bridge] --> N6[Reward/Logger]
+N8[OntologyStore] --> N6[Reward/Logger]
+N8[OntologyStore] --> N10[Econ/Data Controllers]
+N9[DataPackRepo] --> N10[Econ/Data Controllers]
+N13[ConstraintSet] --> N10[Econ/Data Controllers]
+N1[WorkcellEnv] --> N11[Sampler/Trainer]
+N5[Policy] --> N11[Sampler/Trainer]
+N10[Econ/Data Controllers] --> N11[Sampler/Trainer]
+N11[Sampler/Trainer] --> N12[DeployGate/Ledger]</pre>
+          </div>
+        </article>
+        <article class="card">
+          <div class="pill">2D Loop</div>
+          <h3>Runtime + feedback cycles</h3>
+          <div class="diag">
+            <pre class="mermaid">flowchart LR
+N1[World state S_t] -->|sync| N2[Observation]
+N2 --> N3[Adapter]
+N3 --> N4[Encoder]
+N4 --> N5[Policy]
+N5 -->|actuation| N1
+N1 --> N6[Reward/Telemetry]
+N6 --> N7[Objective/Econ tensors]
+N7 --> N8[Ontology store]
+N8 --> N9[Datapacks]
+N9 --> N10[Econ/Data updates]
+N10 --> N11[Sampler+Trainer]
+N11 --> N5
+N11 --> N12[Deploy gate]
+N12 --> N5</pre>
+          </div>
+        </article>
+        <article class="card">
+          <div class="pill">2D Semantics</div>
+          <h3>Objective and constraint projection</h3>
+          <div class="diag">
+            <pre class="mermaid">flowchart TD
+A[Reward components]\n(mpl,error,energy,wage) --> B[ObjectiveTensor]
+B --> C[ObjectiveCompiler]\n(contract scalarization)
+B --> D[ObjectiveEconFunctor]
+D --> E[EconTensor]
+E --> F[Ontology + Ledger]
+G[Econ/Data controllers] --> H[ConstraintSet]
+H --> I[Policy action manifold]\n(clamped and projected)</pre>
+          </div>
+        </article>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><strong>Node types</strong><br/>compute / interface / data / governance</div>
+        <div class="legend-item"><strong>Edge types</strong><br/>dataflow / control / objective / telemetry / constraint</div>
+        <div class="legend-item"><strong>Cycle labels</strong><br/>C1 control loop, C2 training loop, C3 data flywheel</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Whitepaper + Program Context</h2>
+      <div class="whitepaper">
+        <article class="card">
+          <div class="pill">Whitepaper</div>
+          <h3>Objective Tensor Stack (PDF)</h3>
+          <p>Primary narrative doc for objective tensor / economic control architecture.</p>
+          <a class="cta" href="whitepaper_objective_tensor_stack.pdf" target="_blank" rel="noopener">Open PDF</a>
+        </article>
+        <article class="card">
+          <div class="pill">Whitepaper</div>
+          <h3>Objective Tensor Stack (Markdown)</h3>
+          <p>Text version for quick reading and quoting.</p>
+          <a class="cta" href="whitepaper_objective_tensor_stack.md" target="_blank" rel="noopener">Open Markdown</a>
+        </article>
+        <article class="card">
+          <div class="pill">Repo map</div>
+          <h3>Key modules</h3>
+          <p class="mono">src/envs, src/rl, src/economics, src/objectives, src/valuation, src/orchestrator, src/ontology, src/deployment</p>
+          <p>Governance line: <span style="color:var(--warn)">regality verification + deploy gate</span>.<br/>Frozen core guardrail: <span style="color:var(--good)">Phase B world model / trust / controller math unchanged</span>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>What this system is building</h2>
+      <div class="card">
+        <p>
+          A robotics stack where objective contracts, policy updates, simulation/data generation, and deployment pricing
+          are tied to one typed economic truth. Current implementation includes reward/econ scaffolding, telemetry, ontology
+          persistence, valuation and orchestration loops, and deterministic regality gating around deployment decisions.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      External viewer page generated on 2026-02-12. Source gist and links are public for sharing.
+    </footer>
+  </div>
+</body>
+</html>

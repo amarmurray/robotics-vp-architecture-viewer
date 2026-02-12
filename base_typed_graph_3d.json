@@ -1,0 +1,1415 @@
+{
+  "schema_version": "topology_3d_v1",
+  "generated_at_utc": "2026-02-12T17:44:22.209461+00:00",
+  "repository_root": "/Users/amarmurray/robotics-vp-core",
+  "node_type_legend": {
+    "compute": "#1f77b4",
+    "interface": "#2ca02c",
+    "data": "#ff7f0e",
+    "governance": "#d62728"
+  },
+  "edge_type_legend": {
+    "dataflow": "#1f77b4",
+    "control": "#9467bd",
+    "objective": "#2ca02c",
+    "telemetry": "#17becf",
+    "constraint": "#d62728"
+  },
+  "base_nodes": [
+    {
+      "id": "N1",
+      "name": "WorkcellPhysicsEnv",
+      "node_type": "compute",
+      "purpose": "World dynamics and actuation stepping.",
+      "representation_space": "S_t continuous scene state (poses, time, contact stats)",
+      "modules": [
+        "src/envs/workcell_env/env.py",
+        "src/envs/workcell_env/physics/physics_adapter.py",
+        "src/envs/workcell_env/physics/simple_physics.py"
+      ]
+    },
+    {
+      "id": "N2",
+      "name": "WorkcellObservationBuilder",
+      "node_type": "interface",
+      "purpose": "Build raw observations from scene state.",
+      "representation_space": "O_raw object lists + state_vector",
+      "modules": [
+        "src/envs/workcell_env/observations/obs_builder.py"
+      ]
+    },
+    {
+      "id": "N3",
+      "name": "ObservationAdapter",
+      "node_type": "interface",
+      "purpose": "Canonical observation and condition-vector composition.",
+      "representation_space": "O typed slices + optional ConditionVector",
+      "modules": [
+        "src/observation/adapter.py"
+      ]
+    },
+    {
+      "id": "N4",
+      "name": "EncoderStack",
+      "node_type": "compute",
+      "purpose": "Observation encoding into latent embeddings.",
+      "representation_space": "Z latent tensors/features",
+      "modules": [
+        "src/encoders/builder.py",
+        "src/encoders/video_encoder.py",
+        "src/encoders/mlp_encoder.py"
+      ]
+    },
+    {
+      "id": "N5",
+      "name": "PolicyStack",
+      "node_type": "compute",
+      "purpose": "Policy inference and action generation.",
+      "representation_space": "A action distribution/manifold",
+      "modules": [
+        "src/rl/sac.py",
+        "src/inference/demo_policy.py"
+      ]
+    },
+    {
+      "id": "N6",
+      "name": "RewardEngineLogger",
+      "node_type": "compute",
+      "purpose": "Reward decomposition and telemetry stream construction.",
+      "representation_space": "R scalar reward + component stream",
+      "modules": [
+        "src/rl/reward_shaping.py",
+        "src/economics/reward_engine.py",
+        "src/logging/episode_logger.py"
+      ]
+    },
+    {
+      "id": "N7",
+      "name": "ObjectiveEconBridge",
+      "node_type": "compute",
+      "purpose": "Objective tensor scalarization and objective->econ mapping.",
+      "representation_space": "T_obj ObjectiveTensor and T_econ EconTensor",
+      "modules": [
+        "src/objectives/tensor.py",
+        "src/objectives/compiler.py",
+        "src/economics/functor.py",
+        "src/economics/econ_tensor.py"
+      ]
+    },
+    {
+      "id": "N8",
+      "name": "OntologyStore",
+      "node_type": "data",
+      "purpose": "Persistent JSONL ontology/event/objective/econ store.",
+      "representation_space": "DB_ont persistent JSONL records",
+      "modules": [
+        "src/ontology/store.py"
+      ]
+    },
+    {
+      "id": "N9",
+      "name": "DataPackRepo",
+      "node_type": "data",
+      "purpose": "Datapack corpus storage/query and schema enforcement.",
+      "representation_space": "D_pack DataPackMeta corpus",
+      "modules": [
+        "src/valuation/datapack_repo.py",
+        "src/valuation/datapack_schema.py"
+      ]
+    },
+    {
+      "id": "N10",
+      "name": "EconDataControllers",
+      "node_type": "governance",
+      "purpose": "Economic/data signals and semantic advisory generation.",
+      "representation_space": "Sigma_econ + Sigma_data + advisories",
+      "modules": [
+        "src/orchestrator/economic_controller.py",
+        "src/orchestrator/datapack_engine.py",
+        "src/orchestrator/semantic_orchestrator_v2.py"
+      ]
+    },
+    {
+      "id": "N11",
+      "name": "RLSamplerTrainer",
+      "node_type": "compute",
+      "purpose": "Descriptor sampling and policy training update execution.",
+      "representation_space": "D_train descriptors + replay + checkpoints",
+      "modules": [
+        "src/rl/episode_sampling.py",
+        "src/rl/sac.py"
+      ]
+    },
+    {
+      "id": "N12",
+      "name": "RegalDeployLedger",
+      "node_type": "governance",
+      "purpose": "Regality verification, deploy gate, and immutable ledger writes.",
+      "representation_space": "G deploy decisions + ledger records",
+      "modules": [
+        "src/training/regal_training_runner.py",
+        "src/deployment/deploy_gate.py",
+        "src/valuation/value_ledger.py"
+      ]
+    },
+    {
+      "id": "N13",
+      "name": "ConstraintSet",
+      "node_type": "governance",
+      "purpose": "Constraint synthesis and action-manifold projection metadata.",
+      "representation_space": "C hard/soft bounds and invariants",
+      "modules": [
+        "src/constraints/constraint_set.py"
+      ]
+    }
+  ],
+  "views": {
+    "chart_a_dependency_dag_3d": {
+      "view_id": "chart_a_dependency_dag_3d",
+      "title": "Chart A: Dependency DAG (3D)",
+      "description": "Acyclic compile-time/repo dependency view with explicit interface mappings.",
+      "strict_partial_order": [
+        "N2",
+        "N3",
+        "N4",
+        "N7",
+        "N8",
+        "N9",
+        "N13",
+        "N1",
+        "N5",
+        "N6",
+        "N10",
+        "N11",
+        "N12"
+      ],
+      "nodes": [
+        {
+          "id": "N1",
+          "x": 0.0,
+          "y": 3.0,
+          "z": 0.2,
+          "name": "WorkcellPhysicsEnv",
+          "node_type": "compute",
+          "purpose": "World dynamics and actuation stepping.",
+          "representation_space": "S_t continuous scene state (poses, time, contact stats)",
+          "modules": [
+            "src/envs/workcell_env/env.py",
+            "src/envs/workcell_env/physics/physics_adapter.py",
+            "src/envs/workcell_env/physics/simple_physics.py"
+          ]
+        },
+        {
+          "id": "N2",
+          "x": -8.0,
+          "y": 2.2,
+          "z": 0.0,
+          "name": "WorkcellObservationBuilder",
+          "node_type": "interface",
+          "purpose": "Build raw observations from scene state.",
+          "representation_space": "O_raw object lists + state_vector",
+          "modules": [
+            "src/envs/workcell_env/observations/obs_builder.py"
+          ]
+        },
+        {
+          "id": "N3",
+          "x": -6.0,
+          "y": 2.0,
+          "z": 0.8,
+          "name": "ObservationAdapter",
+          "node_type": "interface",
+          "purpose": "Canonical observation and condition-vector composition.",
+          "representation_space": "O typed slices + optional ConditionVector",
+          "modules": [
+            "src/observation/adapter.py"
+          ]
+        },
+        {
+          "id": "N4",
+          "x": -4.5,
+          "y": 2.2,
+          "z": 1.8,
+          "name": "EncoderStack",
+          "node_type": "compute",
+          "purpose": "Observation encoding into latent embeddings.",
+          "representation_space": "Z latent tensors/features",
+          "modules": [
+            "src/encoders/builder.py",
+            "src/encoders/video_encoder.py",
+            "src/encoders/mlp_encoder.py"
+          ]
+        },
+        {
+          "id": "N5",
+          "x": 2.0,
+          "y": 2.2,
+          "z": 2.0,
+          "name": "PolicyStack",
+          "node_type": "compute",
+          "purpose": "Policy inference and action generation.",
+          "representation_space": "A action distribution/manifold",
+          "modules": [
+            "src/rl/sac.py",
+            "src/inference/demo_policy.py"
+          ]
+        },
+        {
+          "id": "N6",
+          "x": 2.0,
+          "y": 0.2,
+          "z": 1.1,
+          "name": "RewardEngineLogger",
+          "node_type": "compute",
+          "purpose": "Reward decomposition and telemetry stream construction.",
+          "representation_space": "R scalar reward + component stream",
+          "modules": [
+            "src/rl/reward_shaping.py",
+            "src/economics/reward_engine.py",
+            "src/logging/episode_logger.py"
+          ]
+        },
+        {
+          "id": "N7",
+          "x": -4.2,
+          "y": 0.2,
+          "z": 2.2,
+          "name": "ObjectiveEconBridge",
+          "node_type": "compute",
+          "purpose": "Objective tensor scalarization and objective->econ mapping.",
+          "representation_space": "T_obj ObjectiveTensor and T_econ EconTensor",
+          "modules": [
+            "src/objectives/tensor.py",
+            "src/objectives/compiler.py",
+            "src/economics/functor.py",
+            "src/economics/econ_tensor.py"
+          ]
+        },
+        {
+          "id": "N8",
+          "x": -2.4,
+          "y": 0.2,
+          "z": 1.2,
+          "name": "OntologyStore",
+          "node_type": "data",
+          "purpose": "Persistent JSONL ontology/event/objective/econ store.",
+          "representation_space": "DB_ont persistent JSONL records",
+          "modules": [
+            "src/ontology/store.py"
+          ]
+        },
+        {
+          "id": "N9",
+          "x": -2.2,
+          "y": -2.2,
+          "z": 1.1,
+          "name": "DataPackRepo",
+          "node_type": "data",
+          "purpose": "Datapack corpus storage/query and schema enforcement.",
+          "representation_space": "D_pack DataPackMeta corpus",
+          "modules": [
+            "src/valuation/datapack_repo.py",
+            "src/valuation/datapack_schema.py"
+          ]
+        },
+        {
+          "id": "N10",
+          "x": 4.1,
+          "y": 0.1,
+          "z": 1.4,
+          "name": "EconDataControllers",
+          "node_type": "governance",
+          "purpose": "Economic/data signals and semantic advisory generation.",
+          "representation_space": "Sigma_econ + Sigma_data + advisories",
+          "modules": [
+            "src/orchestrator/economic_controller.py",
+            "src/orchestrator/datapack_engine.py",
+            "src/orchestrator/semantic_orchestrator_v2.py"
+          ]
+        },
+        {
+          "id": "N11",
+          "x": 6.2,
+          "y": 1.0,
+          "z": 2.0,
+          "name": "RLSamplerTrainer",
+          "node_type": "compute",
+          "purpose": "Descriptor sampling and policy training update execution.",
+          "representation_space": "D_train descriptors + replay + checkpoints",
+          "modules": [
+            "src/rl/episode_sampling.py",
+            "src/rl/sac.py"
+          ]
+        },
+        {
+          "id": "N12",
+          "x": 8.3,
+          "y": 1.1,
+          "z": 3.0,
+          "name": "RegalDeployLedger",
+          "node_type": "governance",
+          "purpose": "Regality verification, deploy gate, and immutable ledger writes.",
+          "representation_space": "G deploy decisions + ledger records",
+          "modules": [
+            "src/training/regal_training_runner.py",
+            "src/deployment/deploy_gate.py",
+            "src/valuation/value_ledger.py"
+          ]
+        },
+        {
+          "id": "N13",
+          "x": -1.0,
+          "y": 2.4,
+          "z": 1.4,
+          "name": "ConstraintSet",
+          "node_type": "governance",
+          "purpose": "Constraint synthesis and action-manifold projection metadata.",
+          "representation_space": "C hard/soft bounds and invariants",
+          "modules": [
+            "src/constraints/constraint_set.py"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "A1",
+          "source": "N2",
+          "target": "N1",
+          "edge_type": "dataflow",
+          "domain": "scene_state",
+          "codomain": "raw_obs",
+          "invariant": "deterministic object ordering and state_vector emission",
+          "annotation": "interface=WorkcellObservationBuilder.build; map=scene_state->state_vector"
+        },
+        {
+          "id": "A2",
+          "source": "N3",
+          "target": "N5",
+          "edge_type": "dataflow",
+          "domain": "Observation slices",
+          "codomain": "policy tensor",
+          "invariant": "canonical flattening order remains stable",
+          "annotation": "interface=Observation contract; map=slices->policy features"
+        },
+        {
+          "id": "A3",
+          "source": "N4",
+          "target": "N5",
+          "edge_type": "dataflow",
+          "domain": "obs tensor",
+          "codomain": "latent z",
+          "invariant": "latent_dim fixed by encoder config",
+          "annotation": "interface=nn.Module encoder; map=image/state->latent"
+        },
+        {
+          "id": "A4",
+          "source": "N7",
+          "target": "N6",
+          "edge_type": "objective",
+          "domain": "reward components",
+          "codomain": "objective/econ tensor artifacts",
+          "invariant": "objective axis count and schema checks pass",
+          "annotation": "interface=ObjectiveTensor+Compiler; map=reward->objective/econ tensors"
+        },
+        {
+          "id": "A5",
+          "source": "N8",
+          "target": "N6",
+          "edge_type": "telemetry",
+          "domain": "episode/events",
+          "codomain": "persisted ontology rows",
+          "invariant": "append order for events, keyed upserts for episodes",
+          "annotation": "interface=OntologyStore JSONL API; map=events/econ/objective->rows"
+        },
+        {
+          "id": "A6",
+          "source": "N9",
+          "target": "N10",
+          "edge_type": "telemetry",
+          "domain": "datapack corpus",
+          "codomain": "DatapackSignals",
+          "invariant": "fraction and tier signals clamped to [0,1]",
+          "annotation": "interface=DataPackMeta schema; map=datapacks->signals"
+        },
+        {
+          "id": "A7",
+          "source": "N8",
+          "target": "N10",
+          "edge_type": "telemetry",
+          "domain": "econ/event history",
+          "codomain": "EconSignals",
+          "invariant": "urgency metrics computed from persisted data only",
+          "annotation": "interface=OntologyStore queries; map=history->econ urgencies"
+        },
+        {
+          "id": "A8",
+          "source": "N13",
+          "target": "N10",
+          "edge_type": "constraint",
+          "domain": "semantic evidence",
+          "codomain": "bounded constraint tags",
+          "invariant": "hard bounds and confidence thresholds are clamped",
+          "annotation": "interface=ConstraintSet v1; map=evidence->constraint fields"
+        },
+        {
+          "id": "A9",
+          "source": "N1",
+          "target": "N11",
+          "edge_type": "dataflow",
+          "domain": "env transition tuple",
+          "codomain": "training transition stream",
+          "invariant": "transition shape matches replay expectations",
+          "annotation": "interface=env reset/step protocol; map=action->transition"
+        },
+        {
+          "id": "A10",
+          "source": "N5",
+          "target": "N11",
+          "edge_type": "control",
+          "domain": "policy outputs",
+          "codomain": "optimizer inputs",
+          "invariant": "action bounds preserved under tanh policy",
+          "annotation": "interface=SAC actor/critic APIs; map=latent->action/Q"
+        },
+        {
+          "id": "A11",
+          "source": "N6",
+          "target": "N11",
+          "edge_type": "objective",
+          "domain": "reward components",
+          "codomain": "training targets",
+          "invariant": "reward mode contract remains mpl_ep_error",
+          "annotation": "interface=reward component dict; map=metrics->targets"
+        },
+        {
+          "id": "A12",
+          "source": "N10",
+          "target": "N11",
+          "edge_type": "objective",
+          "domain": "advisory signal bundle",
+          "codomain": "sampler/trainer overrides",
+          "invariant": "advisory-only, no direct reward math mutation",
+          "annotation": "interface=Econ/Data advisory contracts; map=urgency->sampling"
+        },
+        {
+          "id": "A13",
+          "source": "N11",
+          "target": "N12",
+          "edge_type": "telemetry",
+          "domain": "audit/regal artifacts",
+          "codomain": "deploy gate inputs and ledger",
+          "invariant": "typed deploy inputs and deterministic decision sha",
+          "annotation": "interface=DeployGateInputsV1; map=training artifacts->gate decision"
+        }
+      ],
+      "cycles": []
+    },
+    "chart_b_runtime_feedback_3d": {
+      "view_id": "chart_b_runtime_feedback_3d",
+      "title": "Chart B: Runtime Control + Feedback Loops (3D)",
+      "description": "Runtime control loop and telemetry/training feedback loop with latency annotations.",
+      "nodes": [
+        {
+          "id": "N1",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.1,
+          "name": "WorkcellPhysicsEnv",
+          "node_type": "compute",
+          "purpose": "World dynamics and actuation stepping.",
+          "representation_space": "S_t continuous scene state (poses, time, contact stats)",
+          "modules": [
+            "src/envs/workcell_env/env.py",
+            "src/envs/workcell_env/physics/physics_adapter.py",
+            "src/envs/workcell_env/physics/simple_physics.py"
+          ]
+        },
+        {
+          "id": "N2",
+          "x": 2.0,
+          "y": 1.2,
+          "z": 0.2,
+          "name": "WorkcellObservationBuilder",
+          "node_type": "interface",
+          "purpose": "Build raw observations from scene state.",
+          "representation_space": "O_raw object lists + state_vector",
+          "modules": [
+            "src/envs/workcell_env/observations/obs_builder.py"
+          ]
+        },
+        {
+          "id": "N3",
+          "x": 4.2,
+          "y": 0.4,
+          "z": 0.3,
+          "name": "ObservationAdapter",
+          "node_type": "interface",
+          "purpose": "Canonical observation and condition-vector composition.",
+          "representation_space": "O typed slices + optional ConditionVector",
+          "modules": [
+            "src/observation/adapter.py"
+          ]
+        },
+        {
+          "id": "N4",
+          "x": 6.2,
+          "y": -0.8,
+          "z": 0.4,
+          "name": "EncoderStack",
+          "node_type": "compute",
+          "purpose": "Observation encoding into latent embeddings.",
+          "representation_space": "Z latent tensors/features",
+          "modules": [
+            "src/encoders/builder.py",
+            "src/encoders/video_encoder.py",
+            "src/encoders/mlp_encoder.py"
+          ]
+        },
+        {
+          "id": "N5",
+          "x": 8.0,
+          "y": 0.2,
+          "z": 0.3,
+          "name": "PolicyStack",
+          "node_type": "compute",
+          "purpose": "Policy inference and action generation.",
+          "representation_space": "A action distribution/manifold",
+          "modules": [
+            "src/rl/sac.py",
+            "src/inference/demo_policy.py"
+          ]
+        },
+        {
+          "id": "N6",
+          "x": 2.0,
+          "y": -2.0,
+          "z": 1.2,
+          "name": "RewardEngineLogger",
+          "node_type": "compute",
+          "purpose": "Reward decomposition and telemetry stream construction.",
+          "representation_space": "R scalar reward + component stream",
+          "modules": [
+            "src/rl/reward_shaping.py",
+            "src/economics/reward_engine.py",
+            "src/logging/episode_logger.py"
+          ]
+        },
+        {
+          "id": "N7",
+          "x": 4.1,
+          "y": -3.0,
+          "z": 1.6,
+          "name": "ObjectiveEconBridge",
+          "node_type": "compute",
+          "purpose": "Objective tensor scalarization and objective->econ mapping.",
+          "representation_space": "T_obj ObjectiveTensor and T_econ EconTensor",
+          "modules": [
+            "src/objectives/tensor.py",
+            "src/objectives/compiler.py",
+            "src/economics/functor.py",
+            "src/economics/econ_tensor.py"
+          ]
+        },
+        {
+          "id": "N8",
+          "x": 3.5,
+          "y": -5.2,
+          "z": 2.2,
+          "name": "OntologyStore",
+          "node_type": "data",
+          "purpose": "Persistent JSONL ontology/event/objective/econ store.",
+          "representation_space": "DB_ont persistent JSONL records",
+          "modules": [
+            "src/ontology/store.py"
+          ]
+        },
+        {
+          "id": "N9",
+          "x": 0.7,
+          "y": -5.0,
+          "z": 2.3,
+          "name": "DataPackRepo",
+          "node_type": "data",
+          "purpose": "Datapack corpus storage/query and schema enforcement.",
+          "representation_space": "D_pack DataPackMeta corpus",
+          "modules": [
+            "src/valuation/datapack_repo.py",
+            "src/valuation/datapack_schema.py"
+          ]
+        },
+        {
+          "id": "N10",
+          "x": 6.3,
+          "y": -5.0,
+          "z": 2.5,
+          "name": "EconDataControllers",
+          "node_type": "governance",
+          "purpose": "Economic/data signals and semantic advisory generation.",
+          "representation_space": "Sigma_econ + Sigma_data + advisories",
+          "modules": [
+            "src/orchestrator/economic_controller.py",
+            "src/orchestrator/datapack_engine.py",
+            "src/orchestrator/semantic_orchestrator_v2.py"
+          ]
+        },
+        {
+          "id": "N11",
+          "x": 8.3,
+          "y": -3.0,
+          "z": 1.9,
+          "name": "RLSamplerTrainer",
+          "node_type": "compute",
+          "purpose": "Descriptor sampling and policy training update execution.",
+          "representation_space": "D_train descriptors + replay + checkpoints",
+          "modules": [
+            "src/rl/episode_sampling.py",
+            "src/rl/sac.py"
+          ]
+        },
+        {
+          "id": "N12",
+          "x": 10.4,
+          "y": -2.0,
+          "z": 3.2,
+          "name": "RegalDeployLedger",
+          "node_type": "governance",
+          "purpose": "Regality verification, deploy gate, and immutable ledger writes.",
+          "representation_space": "G deploy decisions + ledger records",
+          "modules": [
+            "src/training/regal_training_runner.py",
+            "src/deployment/deploy_gate.py",
+            "src/valuation/value_ledger.py"
+          ]
+        },
+        {
+          "id": "N13",
+          "x": 7.0,
+          "y": -6.4,
+          "z": 2.9,
+          "name": "ConstraintSet",
+          "node_type": "governance",
+          "purpose": "Constraint synthesis and action-manifold projection metadata.",
+          "representation_space": "C hard/soft bounds and invariants",
+          "modules": [
+            "src/constraints/constraint_set.py"
+          ]
+        }
+      ],
+      "edges": [
+        {
+          "id": "E1",
+          "source": "N1",
+          "target": "N2",
+          "edge_type": "dataflow",
+          "domain": "S_t",
+          "codomain": "O_raw",
+          "invariant": "observation extraction deterministic",
+          "annotation": "sync <=1 tick"
+        },
+        {
+          "id": "E2",
+          "source": "N2",
+          "target": "N3",
+          "edge_type": "dataflow",
+          "domain": "O_raw",
+          "codomain": "O",
+          "invariant": "canonical field ordering",
+          "annotation": "sync <=1 tick"
+        },
+        {
+          "id": "E3",
+          "source": "N3",
+          "target": "N4",
+          "edge_type": "dataflow",
+          "domain": "O",
+          "codomain": "Z",
+          "invariant": "encoder latent schema stable",
+          "annotation": "sync <=1 tick"
+        },
+        {
+          "id": "E4",
+          "source": "N4",
+          "target": "N5",
+          "edge_type": "dataflow",
+          "domain": "Z",
+          "codomain": "A",
+          "invariant": "policy input dimensionality fixed",
+          "annotation": "sync <=1 tick"
+        },
+        {
+          "id": "E5",
+          "source": "N5",
+          "target": "N1",
+          "edge_type": "control",
+          "domain": "A x S_t",
+          "codomain": "S_{t+1}",
+          "invariant": "state transition bounded by spatial/time constraints",
+          "annotation": "sync; latency=WorkcellEnvConfig.time_step_s"
+        },
+        {
+          "id": "E6",
+          "source": "N1",
+          "target": "N6",
+          "edge_type": "telemetry",
+          "domain": "S_{t+1}, info",
+          "codomain": "R",
+          "invariant": "reward component schema preserved",
+          "annotation": "sync per step"
+        },
+        {
+          "id": "E7",
+          "source": "N6",
+          "target": "N7",
+          "edge_type": "objective",
+          "domain": "R",
+          "codomain": "T_obj, T_econ",
+          "invariant": "objective axis/schema checks",
+          "annotation": "sync per step + async at episode end"
+        },
+        {
+          "id": "E8",
+          "source": "N7",
+          "target": "N8",
+          "edge_type": "telemetry",
+          "domain": "tensor/events",
+          "codomain": "DB_ont",
+          "invariant": "event append order and episode keyed upserts",
+          "annotation": "async episode end"
+        },
+        {
+          "id": "E9",
+          "source": "N8",
+          "target": "N9",
+          "edge_type": "dataflow",
+          "domain": "ontology rows",
+          "codomain": "datapack corpus",
+          "invariant": "schema-versioned datapack artifacts",
+          "annotation": "async export window"
+        },
+        {
+          "id": "E10",
+          "source": "N9",
+          "target": "N10",
+          "edge_type": "telemetry",
+          "domain": "D_pack",
+          "codomain": "Sigma_data",
+          "invariant": "coverage/tier/novelty metrics bounded",
+          "annotation": "async controller window"
+        },
+        {
+          "id": "E11",
+          "source": "N8",
+          "target": "N10",
+          "edge_type": "telemetry",
+          "domain": "DB_ont",
+          "codomain": "Sigma_econ",
+          "invariant": "urgency metrics derived from persisted events",
+          "annotation": "async controller window"
+        },
+        {
+          "id": "E12",
+          "source": "N10",
+          "target": "N11",
+          "edge_type": "objective",
+          "domain": "Sigma_econ, Sigma_data",
+          "codomain": "D_train",
+          "invariant": "advisory-only signal path",
+          "annotation": "async curriculum interval"
+        },
+        {
+          "id": "E13",
+          "source": "N9",
+          "target": "N11",
+          "edge_type": "dataflow",
+          "domain": "D_pack",
+          "codomain": "D_train",
+          "invariant": "descriptor normalization and validation",
+          "annotation": "async sampling interval"
+        },
+        {
+          "id": "E14",
+          "source": "N11",
+          "target": "N5",
+          "edge_type": "control",
+          "domain": "optimizer state",
+          "codomain": "updated policy",
+          "invariant": "policy parameter update integrity",
+          "annotation": "async optimizer step"
+        },
+        {
+          "id": "E15",
+          "source": "N11",
+          "target": "N12",
+          "edge_type": "telemetry",
+          "domain": "training artifacts",
+          "codomain": "deploy inputs + ledger",
+          "invariant": "manifest/audit/regal artifacts emitted",
+          "annotation": "async training window"
+        },
+        {
+          "id": "E16",
+          "source": "N12",
+          "target": "N5",
+          "edge_type": "control",
+          "domain": "deploy decision",
+          "codomain": "active policy selection",
+          "invariant": "deterministic gate decision for fixed inputs",
+          "annotation": "async deploy event"
+        },
+        {
+          "id": "E17",
+          "source": "N10",
+          "target": "N13",
+          "edge_type": "constraint",
+          "domain": "semantic/econ signals",
+          "codomain": "constraint set",
+          "invariant": "hard/soft bounds remain safe and clamped",
+          "annotation": "async constraint synthesis"
+        },
+        {
+          "id": "E18",
+          "source": "N13",
+          "target": "N5",
+          "edge_type": "constraint",
+          "domain": "constraint set",
+          "codomain": "policy action manifold",
+          "invariant": "constraint projection applied pre-actuation",
+          "annotation": "sync at inference"
+        }
+      ],
+      "cycles": [
+        {
+          "id": "C1",
+          "label": "Control loop",
+          "path": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "N1"
+          ],
+          "description": "world state -> observation -> policy -> actuation -> new world state"
+        },
+        {
+          "id": "C2",
+          "label": "Training/telemetry loop",
+          "path": [
+            "N1",
+            "N6",
+            "N7",
+            "N8",
+            "N10",
+            "N11",
+            "N5",
+            "N1"
+          ],
+          "description": "telemetry -> objective update -> policy update -> deployment to runtime"
+        },
+        {
+          "id": "C3",
+          "label": "Data flywheel",
+          "path": [
+            "N9",
+            "N10",
+            "N11",
+            "N12",
+            "N5",
+            "N1",
+            "N6",
+            "N7",
+            "N8",
+            "N9"
+          ],
+          "description": "datapacks -> advisories -> train -> govern -> runtime -> new datapacks"
+        }
+      ]
+    },
+    "chart_c_ontology_overlay_3d": {
+      "view_id": "chart_c_ontology_overlay_3d",
+      "title": "Chart C: Ontology Overlay (3D)",
+      "description": "Runtime graph with representation fibers, entropy metrics, objective tensor components, and safety metadata.",
+      "nodes": [
+        {
+          "id": "N1",
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.5,
+          "name": "WorkcellPhysicsEnv",
+          "node_type": "compute",
+          "purpose": "World dynamics and actuation stepping.",
+          "representation_space": "S_t continuous scene state (poses, time, contact stats)",
+          "modules": [
+            "src/envs/workcell_env/env.py",
+            "src/envs/workcell_env/physics/physics_adapter.py",
+            "src/envs/workcell_env/physics/simple_physics.py"
+          ],
+          "fiber": {
+            "entropy_metric": "collision_count, constraint_error",
+            "objective_tensor_components": "throughput,error,safety,energy pass-through",
+            "safety_metadata": "max_steps, spatial_bounds, physics_mode"
+          }
+        },
+        {
+          "id": "N2",
+          "x": 2.0,
+          "y": 1.0,
+          "z": 1.0,
+          "name": "WorkcellObservationBuilder",
+          "node_type": "interface",
+          "purpose": "Build raw observations from scene state.",
+          "representation_space": "O_raw object lists + state_vector",
+          "modules": [
+            "src/envs/workcell_env/observations/obs_builder.py"
+          ],
+          "fiber": {
+            "entropy_metric": "missing object/type rate",
+            "objective_tensor_components": "pass-through",
+            "safety_metadata": "sort_ids deterministic ordering"
+          }
+        },
+        {
+          "id": "N3",
+          "x": 4.0,
+          "y": 1.2,
+          "z": 1.6,
+          "name": "ObservationAdapter",
+          "node_type": "interface",
+          "purpose": "Canonical observation and condition-vector composition.",
+          "representation_space": "O typed slices + optional ConditionVector",
+          "modules": [
+            "src/observation/adapter.py"
+          ],
+          "fiber": {
+            "entropy_metric": "trust and recap confidence slices",
+            "objective_tensor_components": "econ/objective context carry-through",
+            "safety_metadata": "typed slice schema + gated fields"
+          }
+        },
+        {
+          "id": "N4",
+          "x": 6.3,
+          "y": 1.1,
+          "z": 3.0,
+          "name": "EncoderStack",
+          "node_type": "compute",
+          "purpose": "Observation encoding into latent embeddings.",
+          "representation_space": "Z latent tensors/features",
+          "modules": [
+            "src/encoders/builder.py",
+            "src/encoders/video_encoder.py",
+            "src/encoders/mlp_encoder.py"
+          ],
+          "fiber": {
+            "entropy_metric": "latent std and temporal smoothness",
+            "objective_tensor_components": "pass-through",
+            "safety_metadata": "fixed latent_dim and checkpoint constraints"
+          }
+        },
+        {
+          "id": "N5",
+          "x": 8.5,
+          "y": 0.2,
+          "z": 2.6,
+          "name": "PolicyStack",
+          "node_type": "compute",
+          "purpose": "Policy inference and action generation.",
+          "representation_space": "A action distribution/manifold",
+          "modules": [
+            "src/rl/sac.py",
+            "src/inference/demo_policy.py"
+          ],
+          "fiber": {
+            "entropy_metric": "policy entropy alpha",
+            "objective_tensor_components": "scalarization target profile",
+            "safety_metadata": "tanh action clamp + constraint projection"
+          }
+        },
+        {
+          "id": "N6",
+          "x": 2.2,
+          "y": -1.4,
+          "z": 2.1,
+          "name": "RewardEngineLogger",
+          "node_type": "compute",
+          "purpose": "Reward decomposition and telemetry stream construction.",
+          "representation_space": "R scalar reward + component stream",
+          "modules": [
+            "src/rl/reward_shaping.py",
+            "src/economics/reward_engine.py",
+            "src/logging/episode_logger.py"
+          ],
+          "fiber": {
+            "entropy_metric": "reward component variance",
+            "objective_tensor_components": "mpl/error/energy/wage terms",
+            "safety_metadata": "mpl_ep_error mode contract"
+          }
+        },
+        {
+          "id": "N7",
+          "x": 4.4,
+          "y": -1.5,
+          "z": 3.6,
+          "name": "ObjectiveEconBridge",
+          "node_type": "compute",
+          "purpose": "Objective tensor scalarization and objective->econ mapping.",
+          "representation_space": "T_obj ObjectiveTensor and T_econ EconTensor",
+          "modules": [
+            "src/objectives/tensor.py",
+            "src/objectives/compiler.py",
+            "src/economics/functor.py",
+            "src/economics/econ_tensor.py"
+          ],
+          "fiber": {
+            "entropy_metric": "uncertainty_discount and violation_count",
+            "objective_tensor_components": "ObjectiveCompiler axis weights/maximize flags",
+            "safety_metadata": "objective axis/shape validation"
+          }
+        },
+        {
+          "id": "N8",
+          "x": 4.4,
+          "y": -3.5,
+          "z": 1.2,
+          "name": "OntologyStore",
+          "node_type": "data",
+          "purpose": "Persistent JSONL ontology/event/objective/econ store.",
+          "representation_space": "DB_ont persistent JSONL records",
+          "modules": [
+            "src/ontology/store.py"
+          ],
+          "fiber": {
+            "entropy_metric": "coverage and missing-field entropy",
+            "objective_tensor_components": "persisted objective/econ history",
+            "safety_metadata": "append-only events + keyed upsert"
+          }
+        },
+        {
+          "id": "N9",
+          "x": 6.3,
+          "y": -3.2,
+          "z": 1.8,
+          "name": "DataPackRepo",
+          "node_type": "data",
+          "purpose": "Datapack corpus storage/query and schema enforcement.",
+          "representation_space": "D_pack DataPackMeta corpus",
+          "modules": [
+            "src/valuation/datapack_repo.py",
+            "src/valuation/datapack_schema.py"
+          ],
+          "fiber": {
+            "entropy_metric": "trust_score and novelty variance",
+            "objective_tensor_components": "objective_profile/objective_vector",
+            "safety_metadata": "schema_version and validator checks"
+          }
+        },
+        {
+          "id": "N10",
+          "x": 8.4,
+          "y": -3.0,
+          "z": 2.8,
+          "name": "EconDataControllers",
+          "node_type": "governance",
+          "purpose": "Economic/data signals and semantic advisory generation.",
+          "representation_space": "Sigma_econ + Sigma_data + advisories",
+          "modules": [
+            "src/orchestrator/economic_controller.py",
+            "src/orchestrator/datapack_engine.py",
+            "src/orchestrator/semantic_orchestrator_v2.py"
+          ],
+          "fiber": {
+            "entropy_metric": "urgency/confidence estimates",
+            "objective_tensor_components": "objective adjustment vectors",
+            "safety_metadata": "advisory-only boundary"
+          }
+        },
+        {
+          "id": "N11",
+          "x": 10.2,
+          "y": -2.0,
+          "z": 2.7,
+          "name": "RLSamplerTrainer",
+          "node_type": "compute",
+          "purpose": "Descriptor sampling and policy training update execution.",
+          "representation_space": "D_train descriptors + replay + checkpoints",
+          "modules": [
+            "src/rl/episode_sampling.py",
+            "src/rl/sac.py"
+          ],
+          "fiber": {
+            "entropy_metric": "td-error and audit confidence spread",
+            "objective_tensor_components": "sampler weights + optimizer objective",
+            "safety_metadata": "descriptor normalization/validation"
+          }
+        },
+        {
+          "id": "N12",
+          "x": 12.2,
+          "y": -1.0,
+          "z": 3.3,
+          "name": "RegalDeployLedger",
+          "node_type": "governance",
+          "purpose": "Regality verification, deploy gate, and immutable ledger writes.",
+          "representation_space": "G deploy decisions + ledger records",
+          "modules": [
+            "src/training/regal_training_runner.py",
+            "src/deployment/deploy_gate.py",
+            "src/valuation/value_ledger.py"
+          ],
+          "fiber": {
+            "entropy_metric": "regal_degraded flag",
+            "objective_tensor_components": "deploy threshold vectors",
+            "safety_metadata": "deterministic decision SHA and gate checks"
+          }
+        },
+        {
+          "id": "N13",
+          "x": 9.0,
+          "y": -5.2,
+          "z": 3.1,
+          "name": "ConstraintSet",
+          "node_type": "governance",
+          "purpose": "Constraint synthesis and action-manifold projection metadata.",
+          "representation_space": "C hard/soft bounds and invariants",
+          "modules": [
+            "src/constraints/constraint_set.py"
+          ],
+          "fiber": {
+            "entropy_metric": "map quality and disagreement margins",
+            "objective_tensor_components": "constraint_penalty coupling",
+            "safety_metadata": "hard bounds and safety invariants"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "E1",
+          "source": "N1",
+          "target": "N2",
+          "edge_type": "dataflow",
+          "domain": "S_t",
+          "codomain": "O_raw",
+          "invariant": "observation extraction deterministic",
+          "annotation": "semantic_mapping=equivariant_projection (state->ordered obs)"
+        },
+        {
+          "id": "E2",
+          "source": "N2",
+          "target": "N3",
+          "edge_type": "dataflow",
+          "domain": "O_raw",
+          "codomain": "O",
+          "invariant": "canonical field ordering",
+          "annotation": "semantic_mapping=canonicalization (raw obs->typed slices)"
+        },
+        {
+          "id": "E3",
+          "source": "N3",
+          "target": "N4",
+          "edge_type": "dataflow",
+          "domain": "O",
+          "codomain": "Z",
+          "invariant": "encoder latent schema stable",
+          "annotation": "semantic_mapping=tokenization_embedding (obs->latent)"
+        },
+        {
+          "id": "E4",
+          "source": "N4",
+          "target": "N5",
+          "edge_type": "dataflow",
+          "domain": "Z",
+          "codomain": "A",
+          "invariant": "policy input dimensionality fixed",
+          "annotation": "semantic_mapping=policy_pushforward (latent->action)"
+        },
+        {
+          "id": "E5",
+          "source": "N5",
+          "target": "N1",
+          "edge_type": "control",
+          "domain": "A x S_t",
+          "codomain": "S_{t+1}",
+          "invariant": "state transition bounded by spatial/time constraints",
+          "annotation": "semantic_mapping=closed_loop_transition (action->next state)"
+        },
+        {
+          "id": "E6",
+          "source": "N1",
+          "target": "N6",
+          "edge_type": "telemetry",
+          "domain": "S_{t+1}, info",
+          "codomain": "R",
+          "invariant": "reward component schema preserved",
+          "annotation": "semantic_mapping=measurement_operator (state/info->reward terms)"
+        },
+        {
+          "id": "E7",
+          "source": "N6",
+          "target": "N7",
+          "edge_type": "objective",
+          "domain": "R",
+          "codomain": "T_obj, T_econ",
+          "invariant": "objective axis/schema checks",
+          "annotation": "semantic_mapping=scalarization_lift (reward terms->objective/econ tensors)"
+        },
+        {
+          "id": "E8",
+          "source": "N7",
+          "target": "N8",
+          "edge_type": "telemetry",
+          "domain": "tensor/events",
+          "codomain": "DB_ont",
+          "invariant": "event append order and episode keyed upserts",
+          "annotation": "semantic_mapping=calibration_preserving_serialization"
+        },
+        {
+          "id": "E9",
+          "source": "N8",
+          "target": "N9",
+          "edge_type": "dataflow",
+          "domain": "ontology rows",
+          "codomain": "datapack corpus",
+          "invariant": "schema-versioned datapack artifacts",
+          "annotation": "semantic_mapping=ontology_to_datapack_adapter"
+        },
+        {
+          "id": "E10",
+          "source": "N9",
+          "target": "N10",
+          "edge_type": "telemetry",
+          "domain": "D_pack",
+          "codomain": "Sigma_data",
+          "invariant": "coverage/tier/novelty metrics bounded",
+          "annotation": "semantic_mapping=novelty_coverage_aggregation"
+        },
+        {
+          "id": "E11",
+          "source": "N8",
+          "target": "N10",
+          "edge_type": "telemetry",
+          "domain": "DB_ont",
+          "codomain": "Sigma_econ",
+          "invariant": "urgency metrics derived from persisted events",
+          "annotation": "semantic_mapping=econ_history_aggregation"
+        },
+        {
+          "id": "E12",
+          "source": "N10",
+          "target": "N11",
+          "edge_type": "objective",
+          "domain": "Sigma_econ, Sigma_data",
+          "codomain": "D_train",
+          "invariant": "advisory-only signal path",
+          "annotation": "semantic_mapping=advisory_weight_functor"
+        },
+        {
+          "id": "E13",
+          "source": "N9",
+          "target": "N11",
+          "edge_type": "dataflow",
+          "domain": "D_pack",
+          "codomain": "D_train",
+          "invariant": "descriptor normalization and validation",
+          "annotation": "semantic_mapping=descriptor_ingestion_map"
+        },
+        {
+          "id": "E14",
+          "source": "N11",
+          "target": "N5",
+          "edge_type": "control",
+          "domain": "optimizer state",
+          "codomain": "updated policy",
+          "invariant": "policy parameter update integrity",
+          "annotation": "semantic_mapping=optimizer_update_operator"
+        },
+        {
+          "id": "E15",
+          "source": "N11",
+          "target": "N12",
+          "edge_type": "telemetry",
+          "domain": "training artifacts",
+          "codomain": "deploy inputs + ledger",
+          "invariant": "manifest/audit/regal artifacts emitted",
+          "annotation": "semantic_mapping=regality_audit_map"
+        },
+        {
+          "id": "E16",
+          "source": "N12",
+          "target": "N5",
+          "edge_type": "control",
+          "domain": "deploy decision",
+          "codomain": "active policy selection",
+          "invariant": "deterministic gate decision for fixed inputs",
+          "annotation": "semantic_mapping=deploy_gate_morphism"
+        },
+        {
+          "id": "E17",
+          "source": "N10",
+          "target": "N13",
+          "edge_type": "constraint",
+          "domain": "semantic/econ signals",
+          "codomain": "constraint set",
+          "invariant": "hard/soft bounds remain safe and clamped",
+          "annotation": "semantic_mapping=constraint_synthesis_from_signals"
+        },
+        {
+          "id": "E18",
+          "source": "N13",
+          "target": "N5",
+          "edge_type": "constraint",
+          "domain": "constraint set",
+          "codomain": "policy action manifold",
+          "invariant": "constraint projection applied pre-actuation",
+          "annotation": "semantic_mapping=projection_to_action_manifold"
+        }
+      ],
+      "cycles": [
+        {
+          "id": "C1",
+          "label": "Control loop",
+          "path": [
+            "N1",
+            "N2",
+            "N3",
+            "N4",
+            "N5",
+            "N1"
+          ],
+          "description": "world state -> observation -> policy -> actuation -> new world state"
+        },
+        {
+          "id": "C2",
+          "label": "Training/telemetry loop",
+          "path": [
+            "N1",
+            "N6",
+            "N7",
+            "N8",
+            "N10",
+            "N11",
+            "N5",
+            "N1"
+          ],
+          "description": "telemetry -> objective update -> policy update -> deployment to runtime"
+        },
+        {
+          "id": "C3",
+          "label": "Data flywheel",
+          "path": [
+            "N9",
+            "N10",
+            "N11",
+            "N12",
+            "N5",
+            "N1",
+            "N6",
+            "N7",
+            "N8",
+            "N9"
+          ],
+          "description": "datapacks -> advisories -> train -> govern -> runtime -> new datapacks"
+        }
+      ]
+    }
+  }
+}

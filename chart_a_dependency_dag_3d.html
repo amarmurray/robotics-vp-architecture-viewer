@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chart A: Dependency DAG (3D)</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #0b1220;
+      color: #e7ecf3;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 62vw 38vw;
+      min-height: 100vh;
+    }
+    #plot {
+      width: 100%;
+      height: 100vh;
+      border-right: 1px solid #202a3a;
+    }
+    .panel {
+      padding: 12px 14px 80px 14px;
+      overflow: auto;
+      max-height: 100vh;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #2a364a;
+      padding: 6px;
+      vertical-align: top;
+      text-align: left;
+    }
+    thead th {
+      background: #141d2e;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    a { color: #7fc8ff; }
+    .footer {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 62vw;
+      background: rgba(8, 12, 21, 0.95);
+      border-top: 1px solid #202a3a;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    @media (max-width: 1200px) {
+      .layout { grid-template-columns: 1fr; }
+      #plot { height: 62vh; border-right: none; border-bottom: 1px solid #202a3a; }
+      .footer { left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div id="plot"></div>
+    <div class="panel"><h2>Chart A: Dependency DAG (3D)</h2><p>Acyclic compile-time/repo dependency view with explicit interface mappings.</p><h3>Legend</h3><p><strong>Node type colors</strong></p><table><tr><td>compute</td><td><span style='color:#1f77b4;font-weight:700'>■</span></td></tr><tr><td>interface</td><td><span style='color:#2ca02c;font-weight:700'>■</span></td></tr><tr><td>data</td><td><span style='color:#ff7f0e;font-weight:700'>■</span></td></tr><tr><td>governance</td><td><span style='color:#d62728;font-weight:700'>■</span></td></tr></table><p><strong>Edge type colors</strong></p><table><tr><td>dataflow</td><td><span style='color:#1f77b4;font-weight:700'>■</span></td></tr><tr><td>control</td><td><span style='color:#9467bd;font-weight:700'>■</span></td></tr><tr><td>objective</td><td><span style='color:#2ca02c;font-weight:700'>■</span></td></tr><tr><td>telemetry</td><td><span style='color:#17becf;font-weight:700'>■</span></td></tr><tr><td>constraint</td><td><span style='color:#d62728;font-weight:700'>■</span></td></tr></table><p><strong>Hover details</strong> include domain->codomain, invariants, and per-view annotations.</p><h3>Nodes</h3><table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Representation</th><th>Modules</th></tr></thead><tbody><tr><td>N1</td><td>WorkcellPhysicsEnv</td><td>compute</td><td>S_t continuous scene state (poses, time, contact stats)</td><td><small>src/envs/workcell_env/env.py, src/envs/workcell_env/physics/physics_adapter.py, src/envs/workcell_env/physics/simple_physics.py</small></td></tr><tr><td>N2</td><td>WorkcellObservationBuilder</td><td>interface</td><td>O_raw object lists + state_vector</td><td><small>src/envs/workcell_env/observations/obs_builder.py</small></td></tr><tr><td>N3</td><td>ObservationAdapter</td><td>interface</td><td>O typed slices + optional ConditionVector</td><td><small>src/observation/adapter.py</small></td></tr><tr><td>N4</td><td>EncoderStack</td><td>compute</td><td>Z latent tensors/features</td><td><small>src/encoders/builder.py, src/encoders/video_encoder.py, src/encoders/mlp_encoder.py</small></td></tr><tr><td>N5</td><td>PolicyStack</td><td>compute</td><td>A action distribution/manifold</td><td><small>src/rl/sac.py, src/inference/demo_policy.py</small></td></tr><tr><td>N6</td><td>RewardEngineLogger</td><td>compute</td><td>R scalar reward + component stream</td><td><small>src/rl/reward_shaping.py, src/economics/reward_engine.py, src/logging/episode_logger.py</small></td></tr><tr><td>N7</td><td>ObjectiveEconBridge</td><td>compute</td><td>T_obj ObjectiveTensor and T_econ EconTensor</td><td><small>src/objectives/tensor.py, src/objectives/compiler.py, src/economics/functor.py, src/economics/econ_tensor.py</small></td></tr><tr><td>N8</td><td>OntologyStore</td><td>data</td><td>DB_ont persistent JSONL records</td><td><small>src/ontology/store.py</small></td></tr><tr><td>N9</td><td>DataPackRepo</td><td>data</td><td>D_pack DataPackMeta corpus</td><td><small>src/valuation/datapack_repo.py, src/valuation/datapack_schema.py</small></td></tr><tr><td>N10</td><td>EconDataControllers</td><td>governance</td><td>Sigma_econ + Sigma_data + advisories</td><td><small>src/orchestrator/economic_controller.py, src/orchestrator/datapack_engine.py, src/orchestrator/semantic_orchestrator_v2.py</small></td></tr><tr><td>N11</td><td>RLSamplerTrainer</td><td>compute</td><td>D_train descriptors + replay + checkpoints</td><td><small>src/rl/episode_sampling.py, src/rl/sac.py</small></td></tr><tr><td>N12</td><td>RegalDeployLedger</td><td>governance</td><td>G deploy decisions + ledger records</td><td><small>src/training/regal_training_runner.py, src/deployment/deploy_gate.py, src/valuation/value_ledger.py</small></td></tr><tr><td>N13</td><td>ConstraintSet</td><td>governance</td><td>C hard/soft bounds and invariants</td><td><small>src/constraints/constraint_set.py</small></td></tr></tbody></table><h3>Edges</h3><table><thead><tr><th>ID</th><th>Type</th><th>Endpoints</th><th>Domain->Codomain</th><th>Invariant</th><th>Annotation</th></tr></thead><tbody><tr><td>A1</td><td>dataflow</td><td>N2 -&gt; N1</td><td>scene_state -&gt; raw_obs</td><td>deterministic object ordering and state_vector emission</td><td>interface=WorkcellObservationBuilder.build; map=scene_state->state_vector</td></tr><tr><td>A2</td><td>dataflow</td><td>N3 -&gt; N5</td><td>Observation slices -&gt; policy tensor</td><td>canonical flattening order remains stable</td><td>interface=Observation contract; map=slices->policy features</td></tr><tr><td>A3</td><td>dataflow</td><td>N4 -&gt; N5</td><td>obs tensor -&gt; latent z</td><td>latent_dim fixed by encoder config</td><td>interface=nn.Module encoder; map=image/state->latent</td></tr><tr><td>A4</td><td>objective</td><td>N7 -&gt; N6</td><td>reward components -&gt; objective/econ tensor artifacts</td><td>objective axis count and schema checks pass</td><td>interface=ObjectiveTensor+Compiler; map=reward->objective/econ tensors</td></tr><tr><td>A5</td><td>telemetry</td><td>N8 -&gt; N6</td><td>episode/events -&gt; persisted ontology rows</td><td>append order for events, keyed upserts for episodes</td><td>interface=OntologyStore JSONL API; map=events/econ/objective->rows</td></tr><tr><td>A6</td><td>telemetry</td><td>N9 -&gt; N10</td><td>datapack corpus -&gt; DatapackSignals</td><td>fraction and tier signals clamped to [0,1]</td><td>interface=DataPackMeta schema; map=datapacks->signals</td></tr><tr><td>A7</td><td>telemetry</td><td>N8 -&gt; N10</td><td>econ/event history -&gt; EconSignals</td><td>urgency metrics computed from persisted data only</td><td>interface=OntologyStore queries; map=history->econ urgencies</td></tr><tr><td>A8</td><td>constraint</td><td>N13 -&gt; N10</td><td>semantic evidence -&gt; bounded constraint tags</td><td>hard bounds and confidence thresholds are clamped</td><td>interface=ConstraintSet v1; map=evidence->constraint fields</td></tr><tr><td>A9</td><td>dataflow</td><td>N1 -&gt; N11</td><td>env transition tuple -&gt; training transition stream</td><td>transition shape matches replay expectations</td><td>interface=env reset/step protocol; map=action->transition</td></tr><tr><td>A10</td><td>control</td><td>N5 -&gt; N11</td><td>policy outputs -&gt; optimizer inputs</td><td>action bounds preserved under tanh policy</td><td>interface=SAC actor/critic APIs; map=latent->action/Q</td></tr><tr><td>A11</td><td>objective</td><td>N6 -&gt; N11</td><td>reward components -&gt; training targets</td><td>reward mode contract remains mpl_ep_error</td><td>interface=reward component dict; map=metrics->targets</td></tr><tr><td>A12</td><td>objective</td><td>N10 -&gt; N11</td><td>advisory signal bundle -&gt; sampler/trainer overrides</td><td>advisory-only, no direct reward math mutation</td><td>interface=Econ/Data advisory contracts; map=urgency->sampling</td></tr><tr><td>A13</td><td>telemetry</td><td>N11 -&gt; N12</td><td>audit/regal artifacts -&gt; deploy gate inputs and ledger</td><td>typed deploy inputs and deterministic decision sha</td><td>interface=DeployGateInputsV1; map=training artifacts->gate decision</td></tr></tbody></table></div>
+  </div>
+  <div class="footer">Use mouse to orbit/zoom. Hover nodes/edges for typed semantics. Directed edges are shown with cones near targets.</div>
+
+  <script>
+    const view = {"view_id": "chart_a_dependency_dag_3d", "title": "Chart A: Dependency DAG (3D)", "description": "Acyclic compile-time/repo dependency view with explicit interface mappings.", "strict_partial_order": ["N2", "N3", "N4", "N7", "N8", "N9", "N13", "N1", "N5", "N6", "N10", "N11", "N12"], "nodes": [{"id": "N1", "x": 0.0, "y": 3.0, "z": 0.2, "name": "WorkcellPhysicsEnv", "node_type": "compute", "purpose": "World dynamics and actuation stepping.", "representation_space": "S_t continuous scene state (poses, time, contact stats)", "modules": ["src/envs/workcell_env/env.py", "src/envs/workcell_env/physics/physics_adapter.py", "src/envs/workcell_env/physics/simple_physics.py"]}, {"id": "N2", "x": -8.0, "y": 2.2, "z": 0.0, "name": "WorkcellObservationBuilder", "node_type": "interface", "purpose": "Build raw observations from scene state.", "representation_space": "O_raw object lists + state_vector", "modules": ["src/envs/workcell_env/observations/obs_builder.py"]}, {"id": "N3", "x": -6.0, "y": 2.0, "z": 0.8, "name": "ObservationAdapter", "node_type": "interface", "purpose": "Canonical observation and condition-vector composition.", "representation_space": "O typed slices + optional ConditionVector", "modules": ["src/observation/adapter.py"]}, {"id": "N4", "x": -4.5, "y": 2.2, "z": 1.8, "name": "EncoderStack", "node_type": "compute", "purpose": "Observation encoding into latent embeddings.", "representation_space": "Z latent tensors/features", "modules": ["src/encoders/builder.py", "src/encoders/video_encoder.py", "src/encoders/mlp_encoder.py"]}, {"id": "N5", "x": 2.0, "y": 2.2, "z": 2.0, "name": "PolicyStack", "node_type": "compute", "purpose": "Policy inference and action generation.", "representation_space": "A action distribution/manifold", "modules": ["src/rl/sac.py", "src/inference/demo_policy.py"]}, {"id": "N6", "x": 2.0, "y": 0.2, "z": 1.1, "name": "RewardEngineLogger", "node_type": "compute", "purpose": "Reward decomposition and telemetry stream construction.", "representation_space": "R scalar reward + component stream", "modules": ["src/rl/reward_shaping.py", "src/economics/reward_engine.py", "src/logging/episode_logger.py"]}, {"id": "N7", "x": -4.2, "y": 0.2, "z": 2.2, "name": "ObjectiveEconBridge", "node_type": "compute", "purpose": "Objective tensor scalarization and objective->econ mapping.", "representation_space": "T_obj ObjectiveTensor and T_econ EconTensor", "modules": ["src/objectives/tensor.py", "src/objectives/compiler.py", "src/economics/functor.py", "src/economics/econ_tensor.py"]}, {"id": "N8", "x": -2.4, "y": 0.2, "z": 1.2, "name": "OntologyStore", "node_type": "data", "purpose": "Persistent JSONL ontology/event/objective/econ store.", "representation_space": "DB_ont persistent JSONL records", "modules": ["src/ontology/store.py"]}, {"id": "N9", "x": -2.2, "y": -2.2, "z": 1.1, "name": "DataPackRepo", "node_type": "data", "purpose": "Datapack corpus storage/query and schema enforcement.", "representation_space": "D_pack DataPackMeta corpus", "modules": ["src/valuation/datapack_repo.py", "src/valuation/datapack_schema.py"]}, {"id": "N10", "x": 4.1, "y": 0.1, "z": 1.4, "name": "EconDataControllers", "node_type": "governance", "purpose": "Economic/data signals and semantic advisory generation.", "representation_space": "Sigma_econ + Sigma_data + advisories", "modules": ["src/orchestrator/economic_controller.py", "src/orchestrator/datapack_engine.py", "src/orchestrator/semantic_orchestrator_v2.py"]}, {"id": "N11", "x": 6.2, "y": 1.0, "z": 2.0, "name": "RLSamplerTrainer", "node_type": "compute", "purpose": "Descriptor sampling and policy training update execution.", "representation_space": "D_train descriptors + replay + checkpoints", "modules": ["src/rl/episode_sampling.py", "src/rl/sac.py"]}, {"id": "N12", "x": 8.3, "y": 1.1, "z": 3.0, "name": "RegalDeployLedger", "node_type": "governance", "purpose": "Regality verification, deploy gate, and immutable ledger writes.", "representation_space": "G deploy decisions + ledger records", "modules": ["src/training/regal_training_runner.py", "src/deployment/deploy_gate.py", "src/valuation/value_ledger.py"]}, {"id": "N13", "x": -1.0, "y": 2.4, "z": 1.4, "name": "ConstraintSet", "node_type": "governance", "purpose": "Constraint synthesis and action-manifold projection metadata.", "representation_space": "C hard/soft bounds and invariants", "modules": ["src/constraints/constraint_set.py"]}], "edges": [{"id": "A1", "source": "N2", "target": "N1", "edge_type": "dataflow", "domain": "scene_state", "codomain": "raw_obs", "invariant": "deterministic object ordering and state_vector emission", "annotation": "interface=WorkcellObservationBuilder.build; map=scene_state->state_vector"}, {"id": "A2", "source": "N3", "target": "N5", "edge_type": "dataflow", "domain": "Observation slices", "codomain": "policy tensor", "invariant": "canonical flattening order remains stable", "annotation": "interface=Observation contract; map=slices->policy features"}, {"id": "A3", "source": "N4", "target": "N5", "edge_type": "dataflow", "domain": "obs tensor", "codomain": "latent z", "invariant": "latent_dim fixed by encoder config", "annotation": "interface=nn.Module encoder; map=image/state->latent"}, {"id": "A4", "source": "N7", "target": "N6", "edge_type": "objective", "domain": "reward components", "codomain": "objective/econ tensor artifacts", "invariant": "objective axis count and schema checks pass", "annotation": "interface=ObjectiveTensor+Compiler; map=reward->objective/econ tensors"}, {"id": "A5", "source": "N8", "target": "N6", "edge_type": "telemetry", "domain": "episode/events", "codomain": "persisted ontology rows", "invariant": "append order for events, keyed upserts for episodes", "annotation": "interface=OntologyStore JSONL API; map=events/econ/objective->rows"}, {"id": "A6", "source": "N9", "target": "N10", "edge_type": "telemetry", "domain": "datapack corpus", "codomain": "DatapackSignals", "invariant": "fraction and tier signals clamped to [0,1]", "annotation": "interface=DataPackMeta schema; map=datapacks->signals"}, {"id": "A7", "source": "N8", "target": "N10", "edge_type": "telemetry", "domain": "econ/event history", "codomain": "EconSignals", "invariant": "urgency metrics computed from persisted data only", "annotation": "interface=OntologyStore queries; map=history->econ urgencies"}, {"id": "A8", "source": "N13", "target": "N10", "edge_type": "constraint", "domain": "semantic evidence", "codomain": "bounded constraint tags", "invariant": "hard bounds and confidence thresholds are clamped", "annotation": "interface=ConstraintSet v1; map=evidence->constraint fields"}, {"id": "A9", "source": "N1", "target": "N11", "edge_type": "dataflow", "domain": "env transition tuple", "codomain": "training transition stream", "invariant": "transition shape matches replay expectations", "annotation": "interface=env reset/step protocol; map=action->transition"}, {"id": "A10", "source": "N5", "target": "N11", "edge_type": "control", "domain": "policy outputs", "codomain": "optimizer inputs", "invariant": "action bounds preserved under tanh policy", "annotation": "interface=SAC actor/critic APIs; map=latent->action/Q"}, {"id": "A11", "source": "N6", "target": "N11", "edge_type": "objective", "domain": "reward components", "codomain": "training targets", "invariant": "reward mode contract remains mpl_ep_error", "annotation": "interface=reward component dict; map=metrics->targets"}, {"id": "A12", "source": "N10", "target": "N11", "edge_type": "objective", "domain": "advisory signal bundle", "codomain": "sampler/trainer overrides", "invariant": "advisory-only, no direct reward math mutation", "annotation": "interface=Econ/Data advisory contracts; map=urgency->sampling"}, {"id": "A13", "source": "N11", "target": "N12", "edge_type": "telemetry", "domain": "audit/regal artifacts", "codomain": "deploy gate inputs and ledger", "invariant": "typed deploy inputs and deterministic decision sha", "annotation": "interface=DeployGateInputsV1; map=training artifacts->gate decision"}], "cycles": []};
+    const nodeTypeColors = {"compute": "#1f77b4", "interface": "#2ca02c", "data": "#ff7f0e", "governance": "#d62728"};
+    const edgeTypeColors = {"dataflow": "#1f77b4", "control": "#9467bd", "objective": "#2ca02c", "telemetry": "#17becf", "constraint": "#d62728"};
+
+    const nodesById = Object.fromEntries(view.nodes.map(n => [n.id, n]));
+    const traces = [];
+
+    const nodeX = [];
+    const nodeY = [];
+    const nodeZ = [];
+    const nodeText = [];
+    const nodeColor = [];
+    const nodeSize = [];
+
+    for (const n of view.nodes) {
+      const modules = (n.modules || []).join('<br/>');
+      const fiber = n.fiber
+        ? `<br/><b>fiber entropy</b>: ${n.fiber.entropy_metric}<br/><b>fiber omega</b>: ${n.fiber.objective_tensor_components}<br/><b>fiber safety</b>: ${n.fiber.safety_metadata}`
+        : '';
+      nodeX.push(n.x);
+      nodeY.push(n.y);
+      nodeZ.push(n.z);
+      nodeText.push(
+        `<b>${n.id} ${n.name}</b><br/>` +
+        `<b>type</b>: ${n.node_type}<br/>` +
+        `<b>purpose</b>: ${n.purpose}<br/>` +
+        `<b>repr</b>: ${n.representation_space}<br/>` +
+        `<b>modules</b>:<br/>${modules}` + fiber
+      );
+      nodeColor.push(nodeTypeColors[n.node_type] || '#9aa4b2');
+      nodeSize.push(n.node_type === 'governance' ? 10 : 8);
+    }
+
+    traces.push({
+      type: 'scatter3d',
+      mode: 'markers+text',
+      x: nodeX,
+      y: nodeY,
+      z: nodeZ,
+      text: view.nodes.map(n => n.id),
+      textposition: 'top center',
+      textfont: { size: 11, color: '#d9e2ef' },
+      hovertext: nodeText,
+      hoverinfo: 'text',
+      marker: { size: nodeSize, color: nodeColor, opacity: 0.95 },
+      name: 'nodes',
+      showlegend: false,
+    });
+
+    const legendNodeTypes = Array.from(new Set(view.nodes.map(n => n.node_type)));
+    for (const nt of legendNodeTypes) {
+      traces.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: [null],
+        y: [null],
+        z: [null],
+        marker: { size: 8, color: nodeTypeColors[nt] || '#9aa4b2' },
+        name: `node:${nt}`,
+        hoverinfo: 'skip',
+        showlegend: true,
+      });
+    }
+
+    const legendEdgeTypes = Array.from(new Set(view.edges.map(e => e.edge_type)));
+    for (const et of legendEdgeTypes) {
+      traces.push({
+        type: 'scatter3d',
+        mode: 'lines',
+        x: [null, null],
+        y: [null, null],
+        z: [null, null],
+        line: { width: 5, color: edgeTypeColors[et] || '#9aa4b2' },
+        name: `edge:${et}`,
+        hoverinfo: 'skip',
+        showlegend: true,
+      });
+    }
+
+    for (const e of view.edges) {
+      const s = nodesById[e.source];
+      const t = nodesById[e.target];
+      if (!s || !t) continue;
+
+      const color = edgeTypeColors[e.edge_type] || '#9aa4b2';
+
+      traces.push({
+        type: 'scatter3d',
+        mode: 'lines',
+        x: [s.x, t.x],
+        y: [s.y, t.y],
+        z: [s.z, t.z],
+        line: { width: 4, color },
+        hovertext: (
+          `<b>${e.id}</b> ${e.edge_type}<br/>` +
+          `<b>endpoints</b>: ${e.source} -> ${e.target}<br/>` +
+          `<b>domain->codomain</b>: ${e.domain} -> ${e.codomain}<br/>` +
+          `<b>invariant</b>: ${e.invariant}<br/>` +
+          `<b>annotation</b>: ${e.annotation}`
+        ),
+        hoverinfo: 'text',
+        showlegend: false,
+      });
+
+      const dx = t.x - s.x;
+      const dy = t.y - s.y;
+      const dz = t.z - s.z;
+      const norm = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (norm > 1e-9) {
+        const ux = dx / norm;
+        const uy = dy / norm;
+        const uz = dz / norm;
+        const back = 0.35;
+        const px = t.x - ux * back;
+        const py = t.y - uy * back;
+        const pz = t.z - uz * back;
+        traces.push({
+          type: 'cone',
+          x: [px],
+          y: [py],
+          z: [pz],
+          u: [ux * 0.26],
+          v: [uy * 0.26],
+          w: [uz * 0.26],
+          anchor: 'tip',
+          sizemode: 'absolute',
+          sizeref: 0.16,
+          showscale: false,
+          hoverinfo: 'skip',
+          colorscale: [[0, color], [1, color]],
+          showlegend: false,
+          opacity: 0.95,
+        });
+      }
+    }
+
+    const layout = {
+      title: { text: view.title, font: { color: '#e7ecf3', size: 18 } },
+      paper_bgcolor: '#0b1220',
+      plot_bgcolor: '#0b1220',
+      margin: { l: 0, r: 0, t: 48, b: 0 },
+      legend: {
+        bgcolor: 'rgba(10,15,28,0.85)',
+        bordercolor: '#24324a',
+        borderwidth: 1,
+        font: { color: '#d6deea', size: 11 },
+      },
+      scene: {
+        bgcolor: '#0b1220',
+        xaxis: { title: 'X', color: '#d6deea', gridcolor: '#1d2a3e', zerolinecolor: '#2d3c55' },
+        yaxis: { title: 'Y', color: '#d6deea', gridcolor: '#1d2a3e', zerolinecolor: '#2d3c55' },
+        zaxis: { title: 'Z', color: '#d6deea', gridcolor: '#1d2a3e', zerolinecolor: '#2d3c55' },
+        camera: { eye: { x: 1.5, y: 1.2, z: 1.1 } },
+      },
+    };
+
+    Plotly.newPlot('plot', traces, layout, { responsive: true, displaylogo: false });
+  </script>
+</body>
+</html>

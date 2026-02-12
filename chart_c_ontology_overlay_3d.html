@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chart C: Ontology Overlay (3D)</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: #0b1220;
+      color: #e7ecf3;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 62vw 38vw;
+      min-height: 100vh;
+    }
+    #plot {
+      width: 100%;
+      height: 100vh;
+      border-right: 1px solid #202a3a;
+    }
+    .panel {
+      padding: 12px 14px 80px 14px;
+      overflow: auto;
+      max-height: 100vh;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid #2a364a;
+      padding: 6px;
+      vertical-align: top;
+      text-align: left;
+    }
+    thead th {
+      background: #141d2e;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    a { color: #7fc8ff; }
+    .footer {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      left: 62vw;
+      background: rgba(8, 12, 21, 0.95);
+      border-top: 1px solid #202a3a;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    @media (max-width: 1200px) {
+      .layout { grid-template-columns: 1fr; }
+      #plot { height: 62vh; border-right: none; border-bottom: 1px solid #202a3a; }
+      .footer { left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div id="plot"></div>
+    <div class="panel"><h2>Chart C: Ontology Overlay (3D)</h2><p>Runtime graph with representation fibers, entropy metrics, objective tensor components, and safety metadata.</p><h3>Legend</h3><p><strong>Node type colors</strong></p><table><tr><td>compute</td><td><span style='color:#1f77b4;font-weight:700'>■</span></td></tr><tr><td>interface</td><td><span style='color:#2ca02c;font-weight:700'>■</span></td></tr><tr><td>data</td><td><span style='color:#ff7f0e;font-weight:700'>■</span></td></tr><tr><td>governance</td><td><span style='color:#d62728;font-weight:700'>■</span></td></tr></table><p><strong>Edge type colors</strong></p><table><tr><td>dataflow</td><td><span style='color:#1f77b4;font-weight:700'>■</span></td></tr><tr><td>control</td><td><span style='color:#9467bd;font-weight:700'>■</span></td></tr><tr><td>objective</td><td><span style='color:#2ca02c;font-weight:700'>■</span></td></tr><tr><td>telemetry</td><td><span style='color:#17becf;font-weight:700'>■</span></td></tr><tr><td>constraint</td><td><span style='color:#d62728;font-weight:700'>■</span></td></tr></table><p><strong>Hover details</strong> include domain->codomain, invariants, and per-view annotations.</p><h3>Nodes</h3><table><thead><tr><th>ID</th><th>Name</th><th>Type</th><th>Representation</th><th>Modules</th></tr></thead><tbody><tr><td>N1</td><td>WorkcellPhysicsEnv</td><td>compute</td><td>S_t continuous scene state (poses, time, contact stats)<br/><small>entropy=collision_count, constraint_error; omega=throughput,error,safety,energy pass-through; safety=max_steps, spatial_bounds, physics_mode</small></td><td><small>src/envs/workcell_env/env.py, src/envs/workcell_env/physics/physics_adapter.py, src/envs/workcell_env/physics/simple_physics.py</small></td></tr><tr><td>N2</td><td>WorkcellObservationBuilder</td><td>interface</td><td>O_raw object lists + state_vector<br/><small>entropy=missing object/type rate; omega=pass-through; safety=sort_ids deterministic ordering</small></td><td><small>src/envs/workcell_env/observations/obs_builder.py</small></td></tr><tr><td>N3</td><td>ObservationAdapter</td><td>interface</td><td>O typed slices + optional ConditionVector<br/><small>entropy=trust and recap confidence slices; omega=econ/objective context carry-through; safety=typed slice schema + gated fields</small></td><td><small>src/observation/adapter.py</small></td></tr><tr><td>N4</td><td>EncoderStack</td><td>compute</td><td>Z latent tensors/features<br/><small>entropy=latent std and temporal smoothness; omega=pass-through; safety=fixed latent_dim and checkpoint constraints</small></td><td><small>src/encoders/builder.py, src/encoders/video_encoder.py, src/encoders/mlp_encoder.py</small></td></tr><tr><td>N5</td><td>PolicyStack</td><td>compute</td><td>A action distribution/manifold<br/><small>entropy=policy entropy alpha; omega=scalarization target profile; safety=tanh action clamp + constraint projection</small></td><td><small>src/rl/sac.py, src/inference/demo_policy.py</small></td></tr><tr><td>N6</td><td>RewardEngineLogger</td><td>compute</td><td>R scalar reward + component stream<br/><small>entropy=reward component variance; omega=mpl/error/energy/wage terms; safety=mpl_ep_error mode contract</small></td><td><small>src/rl/reward_shaping.py, src/economics/reward_engine.py, src/logging/episode_logger.py</small></td></tr><tr><td>N7</td><td>ObjectiveEconBridge</td><td>compute</td><td>T_obj ObjectiveTensor and T_econ EconTensor<br/><small>entropy=uncertainty_discount and violation_count; omega=ObjectiveCompiler axis weights/maximize flags; safety=objective axis/shape validation</small></td><td><small>src/objectives/tensor.py, src/objectives/compiler.py, src/economics/functor.py, src/economics/econ_tensor.py</small></td></tr><tr><td>N8</td><td>OntologyStore</td><td>data</td><td>DB_ont persistent JSONL records<br/><small>entropy=coverage and missing-field entropy; omega=persisted objective/econ history; safety=append-only events + keyed upsert</small></td><td><small>src/ontology/store.py</small></td></tr><tr><td>N9</td><td>DataPackRepo</td><td>data</td><td>D_pack DataPackMeta corpus<br/><small>entropy=trust_score and novelty variance; omega=objective_profile/objective_vector; safety=schema_version and validator checks</small></td><td><small>src/valuation/datapack_repo.py, src/valuation/datapack_schema.py</small></td></tr><tr><td>N10</td><td>EconDataControllers</td><td>governance</td><td>Sigma_econ + Sigma_data + advisories<br/><small>entropy=urgency/confidence estimates; omega=objective adjustment vectors; safety=advisory-only boundary</small></td><td><small>src/orchestrator/economic_controller.py, src/orchestrator/datapack_engine.py, src/orchestrator/semantic_orchestrator_v2.py</small></td></tr><tr><td>N11</td><td>RLSamplerTrainer</td><td>compute</td><td>D_train descriptors + replay + checkpoints<br/><small>entropy=td-error and audit confidence spread; omega=sampler weights + optimizer objective; safety=descriptor normalization/validation</small></td><td><small>src/rl/episode_sampling.py, src/rl/sac.py</small></td></tr><tr><td>N12</td><td>RegalDeployLedger</td><td>governance</td><td>G deploy decisions + ledger records<br/><small>entropy=regal_degraded flag; omega=deploy threshold vectors; safety=deterministic decision SHA and gate checks</small></td><td><small>src/training/regal_training_runner.py, src/deployment/deploy_gate.py, src/valuation/value_ledger.py</small></td></tr><tr><td>N13</td><td>ConstraintSet</td><td>governance</td><td>C hard/soft bounds and invariants<br/><small>entropy=map quality and disagreement margins; omega=constraint_penalty coupling; safety=hard bounds and safety invariants</small></td><td><small>src/constraints/constraint_set.py</small></td></tr></tbody></table><h3>Edges</h3><table><thead><tr><th>ID</th><th>Type</th><th>Endpoints</th><th>Domain->Codomain</th><th>Invariant</th><th>Annotation</th></tr></thead><tbody><tr><td>E1</td><td>dataflow</td><td>N1 -&gt; N2</td><td>S_t -&gt; O_raw</td><td>observation extraction deterministic</td><td>semantic_mapping=equivariant_projection (state->ordered obs)</td></tr><tr><td>E2</td><td>dataflow</td><td>N2 -&gt; N3</td><td>O_raw -&gt; O</td><td>canonical field ordering</td><td>semantic_mapping=canonicalization (raw obs->typed slices)</td></tr><tr><td>E3</td><td>dataflow</td><td>N3 -&gt; N4</td><td>O -&gt; Z</td><td>encoder latent schema stable</td><td>semantic_mapping=tokenization_embedding (obs->latent)</td></tr><tr><td>E4</td><td>dataflow</td><td>N4 -&gt; N5</td><td>Z -&gt; A</td><td>policy input dimensionality fixed</td><td>semantic_mapping=policy_pushforward (latent->action)</td></tr><tr><td>E5</td><td>control</td><td>N5 -&gt; N1</td><td>A x S_t -&gt; S_{t+1}</td><td>state transition bounded by spatial/time constraints</td><td>semantic_mapping=closed_loop_transition (action->next state)</td></tr><tr><td>E6</td><td>telemetry</td><td>N1 -&gt; N6</td><td>S_{t+1}, info -&gt; R</td><td>reward component schema preserved</td><td>semantic_mapping=measurement_operator (state/info->reward terms)</td></tr><tr><td>E7</td><td>objective</td><td>N6 -&gt; N7</td><td>R -&gt; T_obj, T_econ</td><td>objective axis/schema checks</td><td>semantic_mapping=scalarization_lift (reward terms->objective/econ tensors)</td></tr><tr><td>E8</td><td>telemetry</td><td>N7 -&gt; N8</td><td>tensor/events -&gt; DB_ont</td><td>event append order and episode keyed upserts</td><td>semantic_mapping=calibration_preserving_serialization</td></tr><tr><td>E9</td><td>dataflow</td><td>N8 -&gt; N9</td><td>ontology rows -&gt; datapack corpus</td><td>schema-versioned datapack artifacts</td><td>semantic_mapping=ontology_to_datapack_adapter</td></tr><tr><td>E10</td><td>telemetry</td><td>N9 -&gt; N10</td><td>D_pack -&gt; Sigma_data</td><td>coverage/tier/novelty metrics bounded</td><td>semantic_mapping=novelty_coverage_aggregation</td></tr><tr><td>E11</td><td>telemetry</td><td>N8 -&gt; N10</td><td>DB_ont -&gt; Sigma_econ</td><td>urgency metrics derived from persisted events</td><td>semantic_mapping=econ_history_aggregation</td></tr><tr><td>E12</td><td>objective</td><td>N10 -&gt; N11</td><td>Sigma_econ, Sigma_data -&gt; D_train</td><td>advisory-only signal path</td><td>semantic_mapping=advisory_weight_functor</td></tr><tr><td>E13</td><td>dataflow</td><td>N9 -&gt; N11</td><td>D_pack -&gt; D_train</td><td>descriptor normalization and validation</td><td>semantic_mapping=descriptor_ingestion_map</td></tr><tr><td>E14</td><td>control</td><td>N11 -&gt; N5</td><td>optimizer state -&gt; updated policy</td><td>policy parameter update integrity</td><td>semantic_mapping=optimizer_update_operator</td></tr><tr><td>E15</td><td>telemetry</td><td>N11 -&gt; N12</td><td>training artifacts -&gt; deploy inputs + ledger</td><td>manifest/audit/regal artifacts emitted</td><td>semantic_mapping=regality_audit_map</td></tr><tr><td>E16</td><td>control</td><td>N12 -&gt; N5</td><td>deploy decision -&gt; active policy selection</td><td>deterministic gate decision for fixed inputs</td><td>semantic_mapping=deploy_gate_morphism</td></tr><tr><td>E17</td><td>constraint</td><td>N10 -&gt; N13</td><td>semantic/econ signals -&gt; constraint set</td><td>hard/soft bounds remain safe and clamped</td><td>semantic_mapping=constraint_synthesis_from_signals</td></tr><tr><td>E18</td><td>constraint</td><td>N13 -&gt; N5</td><td>constraint set -&gt; policy action manifold</td><td>constraint projection applied pre-actuation</td><td>semantic_mapping=projection_to_action_manifold</td></tr></tbody></table><h3>Cycles</h3><table><thead><tr><th>ID</th><th>Label</th><th>Path</th><th>Description</th></tr></thead><tbody><tr><td>C1</td><td>Control loop</td><td>N1 -> N2 -> N3 -> N4 -> N5 -> N1</td><td>world state -> observation -> policy -> actuation -> new world state</td></tr><tr><td>C2</td><td>Training/telemetry loop</td><td>N1 -> N6 -> N7 -> N8 -> N10 -> N11 -> N5 -> N1</td><td>telemetry -> objective update -> policy update -> deployment to runtime</td></tr><tr><td>C3</td><td>Data flywheel</td><td>N9 -> N10 -> N11 -> N12 -> N5 -> N1 -> N6 -> N7 -> N8 -> N9</td><td>datapacks -> advisories -> train -> govern -> runtime -> new datapacks</td></tr></tbody></table></div>
+  </div>
+  <div class="footer">Use mouse to orbit/zoom. Hover nodes/edges for typed semantics. Directed edges are shown with cones near targets.</div>
+
+  <script>
+    const view = {"view_id": "chart_c_ontology_overlay_3d", "title": "Chart C: Ontology Overlay (3D)", "description": "Runtime graph with representation fibers, entropy metrics, objective tensor components, and safety metadata.", "nodes": [{"id": "N1", "x": 0.0, "y": 0.0, "z": 0.5, "name": "WorkcellPhysicsEnv", "node_type": "compute", "purpose": "World dynamics and actuation stepping.", "representation_space": "S_t continuous scene state (poses, time, contact stats)", "modules": ["src/envs/workcell_env/env.py", "src/envs/workcell_env/physics/physics_adapter.py", "src/envs/workcell_env/physics/simple_physics.py"], "fiber": {"entropy_metric": "collision_count, constraint_error", "objective_tensor_components": "throughput,error,safety,energy pass-through", "safety_metadata": "max_steps, spatial_bounds, physics_mode"}}, {"id": "N2", "x": 2.0, "y": 1.0, "z": 1.0, "name": "WorkcellObservationBuilder", "node_type": "interface", "purpose": "Build raw observations from scene state.", "representation_space": "O_raw object lists + state_vector", "modules": ["src/envs/workcell_env/observations/obs_builder.py"], "fiber": {"entropy_metric": "missing object/type rate", "objective_tensor_components": "pass-through", "safety_metadata": "sort_ids deterministic ordering"}}, {"id": "N3", "x": 4.0, "y": 1.2, "z": 1.6, "name": "ObservationAdapter", "node_type": "interface", "purpose": "Canonical observation and condition-vector composition.", "representation_space": "O typed slices + optional ConditionVector", "modules": ["src/observation/adapter.py"], "fiber": {"entropy_metric": "trust and recap confidence slices", "objective_tensor_components": "econ/objective context carry-through", "safety_metadata": "typed slice schema + gated fields"}}, {"id": "N4", "x": 6.3, "y": 1.1, "z": 3.0, "name": "EncoderStack", "node_type": "compute", "purpose": "Observation encoding into latent embeddings.", "representation_space": "Z latent tensors/features", "modules": ["src/encoders/builder.py", "src/encoders/video_encoder.py", "src/encoders/mlp_encoder.py"], "fiber": {"entropy_metric": "latent std and temporal smoothness", "objective_tensor_components": "pass-through", "safety_metadata": "fixed latent_dim and checkpoint constraints"}}, {"id": "N5", "x": 8.5, "y": 0.2, "z": 2.6, "name": "PolicyStack", "node_type": "compute", "purpose": "Policy inference and action generation.", "representation_space": "A action distribution/manifold", "modules": ["src/rl/sac.py", "src/inference/demo_policy.py"], "fiber": {"entropy_metric": "policy entropy alpha", "objective_tensor_components": "scalarization target profile", "safety_metadata": "tanh action clamp + constraint projection"}}, {"id": "N6", "x": 2.2, "y": -1.4, "z": 2.1, "name": "RewardEngineLogger", "node_type": "compute", "purpose": "Reward decomposition and telemetry stream construction.", "representation_space": "R scalar reward + component stream", "modules": ["src/rl/reward_shaping.py", "src/economics/reward_engine.py", "src/logging/episode_logger.py"], "fiber": {"entropy_metric": "reward component variance", "objective_tensor_components": "mpl/error/energy/wage terms", "safety_metadata": "mpl_ep_error mode contract"}}, {"id": "N7", "x": 4.4, "y": -1.5, "z": 3.6, "name": "ObjectiveEconBridge", "node_type": "compute", "purpose": "Objective tensor scalarization and objective->econ mapping.", "representation_space": "T_obj ObjectiveTensor and T_econ EconTensor", "modules": ["src/objectives/tensor.py", "src/objectives/compiler.py", "src/economics/functor.py", "src/economics/econ_tensor.py"], "fiber": {"entropy_metric": "uncertainty_discount and violation_count", "objective_tensor_components": "ObjectiveCompiler axis weights/maximize flags", "safety_metadata": "objective axis/shape validation"}}, {"id": "N8", "x": 4.4, "y": -3.5, "z": 1.2, "name": "OntologyStore", "node_type": "data", "purpose": "Persistent JSONL ontology/event/objective/econ store.", "representation_space": "DB_ont persistent JSONL records", "modules": ["src/ontology/store.py"], "fiber": {"entropy_metric": "coverage and missing-field entropy", "objective_tensor_components": "persisted objective/econ history", "safety_metadata": "append-only events + keyed upsert"}}, {"id": "N9", "x": 6.3, "y": -3.2, "z": 1.8, "name": "DataPackRepo", "node_type": "data", "purpose": "Datapack corpus storage/query and schema enforcement.", "representation_space": "D_pack DataPackMeta corpus", "modules": ["src/valuation/datapack_repo.py", "src/valuation/datapack_schema.py"], "fiber": {"entropy_metric": "trust_score and novelty variance", "objective_tensor_components": "objective_profile/objective_vector", "safety_metadata": "schema_version and validator checks"}}, {"id": "N10", "x": 8.4, "y": -3.0, "z": 2.8, "name": "EconDataControllers", "node_type": "governance", "purpose": "Economic/data signals and semantic advisory generation.", "representation_space": "Sigma_econ + Sigma_data + advisories", "modules": ["src/orchestrator/economic_controller.py", "src/orchestrator/datapack_engine.py", "src/orchestrator/semantic_orchestrator_v2.py"], "fiber": {"entropy_metric": "urgency/confidence estimates", "objective_tensor_components": "objective adjustment vectors", "safety_metadata": "advisory-only boundary"}}, {"id": "N11", "x": 10.2, "y": -2.0, "z": 2.7, "name": "RLSamplerTrainer", "node_type": "compute", "purpose": "Descriptor sampling and policy training update execution.", "representation_space": "D_train descriptors + replay + checkpoints", "modules": ["src/rl/episode_sampling.py", "src/rl/sac.py"], "fiber": {"entropy_metric": "td-error and audit confidence spread", "objective_tensor_components": "sampler weights + optimizer objective", "safety_metadata": "descriptor normalization/validation"}}, {"id": "N12", "x": 12.2, "y": -1.0, "z": 3.3, "name": "RegalDeployLedger", "node_type": "governance", "purpose": "Regality verification, deploy gate, and immutable ledger writes.", "representation_space": "G deploy decisions + ledger records", "modules": ["src/training/regal_training_runner.py", "src/deployment/deploy_gate.py", "src/valuation/value_ledger.py"], "fiber": {"entropy_metric": "regal_degraded flag", "objective_tensor_components": "deploy threshold vectors", "safety_metadata": "deterministic decision SHA and gate checks"}}, {"id": "N13", "x": 9.0, "y": -5.2, "z": 3.1, "name": "ConstraintSet", "node_type": "governance", "purpose": "Constraint synthesis and action-manifold projection metadata.", "representation_space": "C hard/soft bounds and invariants", "modules": ["src/constraints/constraint_set.py"], "fiber": {"entropy_metric": "map quality and disagreement margins", "objective_tensor_components": "constraint_penalty coupling", "safety_metadata": "hard bounds and safety invariants"}}], "edges": [{"id": "E1", "source": "N1", "target": "N2", "edge_type": "dataflow", "domain": "S_t", "codomain": "O_raw", "invariant": "observation extraction deterministic", "annotation": "semantic_mapping=equivariant_projection (state->ordered obs)"}, {"id": "E2", "source": "N2", "target": "N3", "edge_type": "dataflow", "domain": "O_raw", "codomain": "O", "invariant": "canonical field ordering", "annotation": "semantic_mapping=canonicalization (raw obs->typed slices)"}, {"id": "E3", "source": "N3", "target": "N4", "edge_type": "dataflow", "domain": "O", "codomain": "Z", "invariant": "encoder latent schema stable", "annotation": "semantic_mapping=tokenization_embedding (obs->latent)"}, {"id": "E4", "source": "N4", "target": "N5", "edge_type": "dataflow", "domain": "Z", "codomain": "A", "invariant": "policy input dimensionality fixed", "annotation": "semantic_mapping=policy_pushforward (latent->action)"}, {"id": "E5", "source": "N5", "target": "N1", "edge_type": "control", "domain": "A x S_t", "codomain": "S_{t+1}", "invariant": "state transition bounded by spatial/time constraints", "annotation": "semantic_mapping=closed_loop_transition (action->next state)"}, {"id": "E6", "source": "N1", "target": "N6", "edge_type": "telemetry", "domain": "S_{t+1}, info", "codomain": "R", "invariant": "reward component schema preserved", "annotation": "semantic_mapping=measurement_operator (state/info->reward terms)"}, {"id": "E7", "source": "N6", "target": "N7", "edge_type": "objective", "domain": "R", "codomain": "T_obj, T_econ", "invariant": "objective axis/schema checks", "annotation": "semantic_mapping=scalarization_lift (reward terms->objective/econ tensors)"}, {"id": "E8", "source": "N7", "target": "N8", "edge_type": "telemetry", "domain": "tensor/events", "codomain": "DB_ont", "invariant": "event append order and episode keyed upserts", "annotation": "semantic_mapping=calibration_preserving_serialization"}, {"id": "E9", "source": "N8", "target": "N9", "edge_type": "dataflow", "domain": "ontology rows", "codomain": "datapack corpus", "invariant": "schema-versioned datapack artifacts", "annotation": "semantic_mapping=ontology_to_datapack_adapter"}, {"id": "E10", "source": "N9", "target": "N10", "edge_type": "telemetry", "domain": "D_pack", "codomain": "Sigma_data", "invariant": "coverage/tier/novelty metrics bounded", "annotation": "semantic_mapping=novelty_coverage_aggregation"}, {"id": "E11", "source": "N8", "target": "N10", "edge_type": "telemetry", "domain": "DB_ont", "codomain": "Sigma_econ", "invariant": "urgency metrics derived from persisted events", "annotation": "semantic_mapping=econ_history_aggregation"}, {"id": "E12", "source": "N10", "target": "N11", "edge_type": "objective", "domain": "Sigma_econ, Sigma_data", "codomain": "D_train", "invariant": "advisory-only signal path", "annotation": "semantic_mapping=advisory_weight_functor"}, {"id": "E13", "source": "N9", "target": "N11", "edge_type": "dataflow", "domain": "D_pack", "codomain": "D_train", "invariant": "descriptor normalization and validation", "annotation": "semantic_mapping=descriptor_ingestion_map"}, {"id": "E14", "source": "N11", "target": "N5", "edge_type": "control", "domain": "optimizer state", "codomain": "updated policy", "invariant": "policy parameter update integrity", "annotation": "semantic_mapping=optimizer_update_operator"}, {"id": "E15", "source": "N11", "target": "N12", "edge_type": "telemetry", "domain": "training artifacts", "codomain": "deploy inputs + ledger", "invariant": "manifest/audit/regal artifacts emitted", "annotation": "semantic_mapping=regality_audit_map"}, {"id": "E16", "source": "N12", "target": "N5", "edge_type": "control", "domain": "deploy decision", "codomain": "active policy selection", "invariant": "deterministic gate decision for fixed inputs", "annotation": "semantic_mapping=deploy_gate_morphism"}, {"id": "E17", "source": "N10", "target": "N13", "edge_type": "constraint", "domain": "semantic/econ signals", "codomain": "constraint set", "invariant": "hard/soft bounds remain safe and clamped", "annotation": "semantic_mapping=constraint_synthesis_from_signals"}, {"id": "E18", "source": "N13", "target": "N5", "edge_type": "constraint", "domain": "constraint set", "codomain": "policy action manifold", "invariant": "constraint projection applied pre-actuation", "annotation": "semantic_mapping=projection_to_action_manifold"}], "cycles": [{"id": "C1", "label": "Control loop", "path": ["N1", "N2", "N3", "N4", "N5", "N1"], "description": "world state -> observation -> policy -> actuation -> new world state"}, {"id": "C2", "label": "Training/telemetry loop", "path": ["N1", "N6", "N7", "N8", "N10", "N11", "N5", "N1"], "description": "telemetry -> objective update -> policy update -> deployment to runtime"}, {"id": "C3", "label": "Data flywheel", "path": ["N9", "N10", "N11", "N12", "N5", "N1", "N6", "N7", "N8", "N9"], "description": "datapacks -> advisories -> train -> govern -> runtime -> new datapacks"}]};
+    const nodeTypeColors = {"compute": "#1f77b4", "interface": "#2ca02c", "data": "#ff7f0e", "governance": "#d62728"};
+    const edgeTypeColors = {"dataflow": "#1f77b4", "control": "#9467bd", "objective": "#2ca02c", "telemetry": "#17becf", "constraint": "#d62728"};
+
+    const nodesById = Object.fromEntries(view.nodes.map(n => [n.id, n]));
+    const traces = [];
+
+    const nodeX = [];
+    const nodeY = [];
+    const nodeZ = [];
+    const nodeText = [];
+    const nodeColor = [];
+    const nodeSize = [];
+
+    for (const n of view.nodes) {
+      const modules = (n.modules || []).join('<br/>');
+      const fiber = n.fiber
+        ? `<br/><b>fiber entropy</b>: ${n.fiber.entropy_metric}<br/><b>fiber omega</b>: ${n.fiber.objective_tensor_components}<br/><b>fiber safety</b>: ${n.fiber.safety_metadata}`
+        : '';
+      nodeX.push(n.x);
+      nodeY.push(n.y);
+      nodeZ.push(n.z);
+      nodeText.push(
+        `<b>${n.id} ${n.name}</b><br/>` +
+        `<b>type</b>: ${n.node_type}<br/>` +
+        `<b>purpose</b>: ${n.purpose}<br/>` +
+        `<b>repr</b>: ${n.representation_space}<br/>` +
+        `<b>modules</b>:<br/>${modules}` + fiber
+      );
+      nodeColor.push(nodeTypeColors[n.node_type] || '#9aa4b2');
+      nodeSize.push(n.node_type === 'governance' ? 10 : 8);
+    }
+
+    traces.push({
+      type: 'scatter3d',
+      mode: 'markers+text',
+      x: nodeX,
+      y: nodeY,
+      z: nodeZ,
+      text: view.nodes.map(n => n.id),
+      textposition: 'top center',
+      textfont: { size: 11, color: '#d9e2ef' },
+      hovertext: nodeText,
+      hoverinfo: 'text',
+      marker: { size: nodeSize, color: nodeColor, opacity: 0.95 },
+      name: 'nodes',
+      showlegend: false,
+    });
+
+    const legendNodeTypes = Array.from(new Set(view.nodes.map(n => n.node_type)));
+    for (const nt of legendNodeTypes) {
+      traces.push({
+        type: 'scatter3d',
+        mode: 'markers',
+        x: [null],
+        y: [null],
+        z: [null],
+        marker: { size: 8, color: nodeTypeColors[nt] || '#9aa4b2' },
+        name: `node:${nt}`,
+        hoverinfo: 'skip',
+        showlegend: true,
+      });
+    }
+
+    const legendEdgeTypes = Array.from(new Set(view.edges.map(e => e.edge_type)));
+    for (const et of legendEdgeTypes) {
+      traces.push({
+        type: 'scatter3d',
+        mode: 'lines',
+        x: [null, null],
+        y: [null, null],
+        z: [null, null],
+        line: { width: 5, color: edgeTypeColors[et] || '#9aa4b2' },
+        name: `edge:${et}`,
+        hoverinfo: 'skip',
+        showlegend: true,
+      });
+    }
+
+    for (const e of view.edges) {
+      const s = nodesById[e.source];
+      const t = nodesById[e.target];
+      if (!s || !t) continue;
+
+      const color = edgeTypeColors[e.edge_type] || '#9aa4b2';
+
+      traces.push({
+        type: 'scatter3d',
+        mode: 'lines',
+        x: [s.x, t.x],
+        y: [s.y, t.y],
+        z: [s.z, t.z],
+        line: { width: 4, color },
+        hovertext: (
+          `<b>${e.id}</b> ${e.edge_type}<br/>` +
+          `<b>endpoints</b>: ${e.source} -> ${e.target}<br/>` +
+          `<b>domain->codomain</b>: ${e.domain} -> ${e.codomain}<br/>` +
+          `<b>invariant</b>: ${e.invariant}<br/>` +
+          `<b>annotation</b>: ${e.annotation}`
+        ),
+        hoverinfo: 'text',
+        showlegend: false,
+      });
+
+      const dx = t.x - s.x;
+      const dy = t.y - s.y;
+      const dz = t.z - s.z;
+      const norm = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (norm > 1e-9) {
+        const ux = dx / norm;
+        const uy = dy / norm;
+        const uz = dz / norm;
+        const back = 0.35;
+        const px = t.x - ux * back;
+        const py = t.y - uy * back;
+        const pz = t.z - uz * back;
+        traces.push({
+          type: 'cone',
+          x: [px],
+          y: [py],
+          z: [pz],
+          u: [ux * 0.26],
+          v: [uy * 0.26],
+          w: [uz * 0.26],
+          anchor: 'tip',
+          sizemode: 'absolute',
+          sizeref: 0.16,
+          showscale: false,
+          hoverinfo: 'skip',
+          colorscale: [[0, color], [1, color]],
+          showlegend: false,
+          opacity: 0.95,
+        });
+      }
+    }
+
+    const layout = {
+      title: { text: view.title, font: { color: '#e7ecf3', size: 18 } },
+      paper_bgcolor: '#0b1220',
+      plot_bgcolor: '#0b1220',
+      margin: { l: 0, r: 0, t: 48, b: 0 },
+      legend: {
+        bgcolor: 'rgba(10,15,28,0.85)',
+        bordercolor: '#24324a',
+        borderwidth: 1,
+        font: { color: '#d6deea', size: 11 },
+      },
+      scene: {
+        bgcolor: '#0b1220',
+        xaxis: { title: 'X', color: '#d6deea', gridcolor: '#1d2a3e', zerolinecolor: '#2d3c55' },
+        yaxis: { title: 'Y', color: '#d6deea', gridcolor: '#1d2a3e', zerolinecolor: '#2d3c55' },
+        zaxis: { title: 'Z', color: '#d6deea', gridcolor: '#1d2a3e', zerolinecolor: '#2d3c55' },
+        camera: { eye: { x: 1.5, y: 1.2, z: 1.1 } },
+      },
+    };
+
+    Plotly.newPlot('plot', traces, layout, { responsive: true, displaylogo: false });
+  </script>
+</body>
+</html>
