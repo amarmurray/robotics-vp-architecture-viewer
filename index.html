@@ -153,13 +153,13 @@ N12 --> N5</pre>
           <h3>Objective and constraint projection</h3>
           <div class="diag">
             <pre class="mermaid">flowchart TD
-A[Reward components]\n(mpl,error,energy,wage) --> B[ObjectiveTensor]
-B --> C[ObjectiveCompiler]\n(contract scalarization)
-B --> D[ObjectiveEconFunctor]
-D --> E[EconTensor]
-E --> F[Ontology + Ledger]
-G[Econ/Data controllers] --> H[ConstraintSet]
-H --> I[Policy action manifold]\n(clamped and projected)</pre>
+A["Reward components<br/>(mpl,error,energy,wage)"] --> B["ObjectiveTensor"]
+B --> C["ObjectiveCompiler<br/>(contract scalarization)"]
+B --> D["ObjectiveEconFunctor"]
+D --> E["EconTensor"]
+E --> F["Ontology + Ledger"]
+G["Econ/Data controllers"] --> H["ConstraintSet"]
+H --> I["Policy action manifold<br/>(clamped and projected)"]</pre>
           </div>
         </article>
       </div>
